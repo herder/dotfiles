@@ -1,0 +1,9 @@
+{{- if and (eq .osid "linux-pop") (not .headless) (not .ephemeral) -}}
+#!/usr/bin/env bash
+# Plex ships Linux desktop only as Flatpak/Snap; updates come from update-all's `flatpak update`.
+set -euo pipefail
+
+flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+flatpak install --user --noninteractive flathub tv.plex.PlexDesktop
+# vim: ft=bash
+{{- end }}
