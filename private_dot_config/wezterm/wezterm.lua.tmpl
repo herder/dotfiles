@@ -5,8 +5,14 @@ local config = wezterm.config_builder()
 
 -- Single source: COSMIC Terminal's font_name (a quoted string, valid Lua as-is)
 config.font = wezterm.font({{ include "private_dot_config/cosmic/com.system76.CosmicTerm/v1/font_name" | trim }})
+{{- if eq .chezmoi.os "darwin" }}
+-- macOS counts 72 dpi per logical px (Linux 96), so 10.5 would be 10.5px. 12pt on the
+-- M1 Air (227 ppi, 2x) is ~2.7mm a line, a touch above biglebowski's panel at 1.5x.
+config.font_size = 12.0
+{{- else }}
 -- cosmic-term's default font_size is 14px; WezTerm sizes in points (px * 0.75)
 config.font_size = 10.5
+{{- end }}
 config.line_height = 1.0
 -- cosmic-term default use_bright_bold = false
 config.bold_brightens_ansi_colors = "No"
