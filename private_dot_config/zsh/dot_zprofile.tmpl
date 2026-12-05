@@ -43,6 +43,9 @@ typeset -gU cdpath fpath mailpath path
 
 # Set the list of directories that Zsh searches for programs.
 path=(
+{{- if eq .chezmoi.os "darwin" }}
+  /opt/homebrew/{bin,sbin} # mise's brew: packages
+{{- end }}
   /usr/local/{bin,sbin}
   ~/.local/bin
   ~/.cargo/bin
@@ -88,9 +91,11 @@ export STARSHIP_CONFIG=~/.config/starship/starship.toml
 # Claude Code clamps to 256 colours under tmux unless told otherwise; tmux.conf
 # already passes RGB through (terminal-features '*:RGB').
 export CLAUDE_CODE_TMUX_TRUECOLOR=1
+{{- if eq .chezmoi.os "linux" }}
 
 # Leading `warn` keeps other Rust programs' defaults; bare cosmic_comp=info silences them.
 export RUST_LOG='warn,cosmic_comp=info'
+{{- end }}
 
 export GH_TOKEN={{ onepasswordRead "op://Private/GH CLI/token" .opAccount }}
 export GITHUB_PERSONAL_ACCESS_TOKEN={{ onepasswordRead "op://Private/GH CLI/token" .opAccount }}

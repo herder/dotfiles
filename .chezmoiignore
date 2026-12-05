@@ -27,3 +27,32 @@
 .config/systemd/user/playerctld.service
 .local/share/dbus-1/services/org.mpris.MediaPlayer2.playerctld.service
 {{ end }}
+
+{{ if ne .chezmoi.os "linux" }}
+# Linux desktop: its scripts, COSMIC, the PipeWire stack, systemd, XDG entries,
+# the docker-run Syncthing, and the tools built on them.
+.chezmoiscripts/linux/**
+.config/cosmic
+.config/pipewire
+.config/wireplumber
+.config/systemd
+.config/syncthing
+.local/share/applications
+.local/share/dbus-1
+.local/share/pop-launcher
+.local/bin/audio-switch
+.local/bin/kbd-layout
+.local/bin/monitor-switch
+.local/bin/prime-ifi-audio
+.local/bin/remind
+.local/bin/reset-ifi-audio
+.local/bin/sudo-askpass
+.zsh.before/01_linuxbrew.zsh
+.zsh.after/01_linuxbrew.zsh
+{{ end }}
+
+{{ if ne .chezmoi.os "darwin" }}
+.config/aerospace
+.config/karabiner
+.config/mise/conf.d/macos.toml
+{{ end }}

@@ -54,7 +54,7 @@ enrich() {
 ai_title() {
     local pane=$1 pid uuid t
     while read -r pid uuid; do
-        [ -d "/proc/$pid" ] || continue
+        kill -0 "$pid" 2>/dev/null || continue
         for t in "$HOME"/.claude/projects/*/"$uuid".jsonl; do
             [ -r "$t" ] || continue
             tac "$t" | grep -m1 -oE '"aiTitle":"[^"]+"' | sed -E 's/^"aiTitle":"(.*)"$/\1/'

@@ -97,7 +97,7 @@ build_list() {
 
 open_url() {
     local url="$1"
-    xdg-open "$url" 2>/dev/null &
+    if command -v xdg-open >/dev/null; then xdg-open "$url"; else open "$url"; fi 2>/dev/null &
 }
 
 mark_done() {

@@ -10,7 +10,9 @@ export ZSH_TMUX_AUTOSTART=true
 fi
 
 export ZSH_CACHE_DIR=~/.cache/zsh
-export SUDO_ASKPASS=~/.local/bin/sudo-askpass
+{{- if eq .chezmoi.os "linux" }}
+export SUDO_ASKPASS=~/.local/bin/sudo-askpass # zenity dialog
+{{- end }}
 export ZVM_CURSOR_STYLE_ENABLED=true
 export KEYTIMEOUT=1
 

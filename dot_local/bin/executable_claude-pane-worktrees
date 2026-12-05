@@ -16,7 +16,7 @@ PATH="$HOME/.local/share/mise/shims:$PATH"
 declare -A pane_of_pid=() pane_of_uuid=() wt=() wtask=() wclaimed=() wcount=()
 
 while IFS=$'\t' read -r pid uuid tm; do
-    [[ -d /proc/$pid ]] || continue  # registry files outlive their process
+    kill -0 "$pid" 2>/dev/null || continue  # registry files outlive their process
     pane_of_pid[$pid]=${tm##*.} pane_of_uuid[$uuid]=${tm##*.}
 done < <(jq -r 'select(.tmux) | "\(.pid)\t\(.sessionId)\t\(.tmux)"' \
     "$HOME"/.claude/sessions/*.json 2>/dev/null)
