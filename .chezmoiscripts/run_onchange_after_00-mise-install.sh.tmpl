@@ -3,6 +3,9 @@
 # The 00 sorts it first among after-scripts, so the rest may assume cargo, gh, uv and friends.
 # config hash: {{ include "private_dot_config/mise/config.toml.tmpl" | sha256sum }}
 # packages hash: {{ include "private_dot_config/mise/conf.d/packages.toml.tmpl" | sha256sum }}
+{{- if eq .chezmoi.os "darwin" }}
+# macos hash: {{ include "private_dot_config/mise/conf.d/macos.toml" | sha256sum }}
+{{- end }}
 set -euo pipefail
 export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$PATH"
 command -v mise >/dev/null || curl -fsSL https://mise.run | sh
@@ -13,6 +16,10 @@ export GITHUB_TOKEN="${GITHUB_TOKEN:-${GH_TOKEN:-$(op read 'op://Private/GH CLI/
 # install.sh's list names the same repo with another Signed-By; apt refuses both
 [ ! -e /etc/apt/sources.list.d/tailscale.list ] || sudo rm /etc/apt/sources.list.d/tailscale.list
 {{- end }}
+{{- if eq .chezmoi.os "darwin" }}
+# compilers and the real git; macOS ships only stubs that open an install dialog
+mise bootstrap macos command-line-tools apply --yes
+{{- end }}
 mise bootstrap packages apply --yes
 {{- if and (eq .osid "linux-pop") .tailscale }}
 # mise adds sources only on the way to installing; an already-installed tailscale
@@ -21,6 +28,11 @@ mise bootstrap packages apply --yes
   || { echo "mise did not write mise-tailscale.sources; tailscale has no apt repo" >&2; exit 1; }
 {{- end }}
 mise install --yes
+{{- if eq .chezmoi.os "darwin" }}
+mise bootstrap macos defaults apply --yes
+# mise only reminds; Dock and Finder read their prefs at launch
+killall Dock Finder 2>/dev/null || true
+{{- end }}
 # mise pins rust per shell via RUSTUP_TOOLCHAIN; bare ~/.cargo/bin proxies need a default
 rustup show active-toolchain >/dev/null 2>&1 || mise exec -- rustup default stable
 # vim: ft=bash

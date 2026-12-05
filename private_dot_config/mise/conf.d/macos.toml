@@ -1,0 +1,30 @@
+# macOS preferences, applied by .chezmoiscripts/run_onchange_after_00-mise-install.
+# Schema: https://mise.jdx.dev/bootstrap/macos-defaults.html. mise ignores this on Linux;
+# .chezmoiignore keeps it off Linux machines anyway.
+
+[bootstrap.settings.macos.keyboard]
+key_repeat = 2
+initial_key_repeat = 15
+press_and_hold = false # accent popup swallows held hjkl in vim
+automatic_capitalization = false
+automatic_spelling_correction = false
+
+[bootstrap.settings.macos.trackpad]
+tap_to_click = true
+
+[bootstrap.settings.macos.dock]
+autohide = true
+show_recents = false
+mru_spaces = false # AeroSpace: Spaces must not reorder themselves
+
+[bootstrap.settings.macos.finder]
+show_pathbar = true
+show_extensions_warning = false
+sort_folders_first = true
+
+[bootstrap.settings.macos.defaults]
+# AeroSpace guide: group windows by app in Mission Control, one Space across displays.
+"com.apple.dock" = { "expose-group-apps" = true }
+"com.apple.spaces" = { "spans-displays" = true }
+"NSGlobalDomain" = { AppleShowAllExtensions = true, NSWindowShouldDragOnGesture = true, NSAutomaticQuoteSubstitutionEnabled = false, NSAutomaticDashSubstitutionEnabled = false }
+"com.apple.desktopservices" = { DSDontWriteNetworkStores = true, DSDontWriteUSBStores = true }
