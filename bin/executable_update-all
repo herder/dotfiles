@@ -71,6 +71,11 @@ main() {
         printf '   mise\n'
         run mise self-update --yes
         run mise upgrade
+        # macOS: mise installs the brew:/brew-cask: packages itself, Homebrew or not;
+        # on Linux apt above already covers mise's apt: entries
+        if [ "$(uname -s)" = Darwin ]; then
+            run mise bootstrap packages upgrade --yes
+        fi
         # the ollama unit runs mise's binary; a running server keeps the old one
         systemctl --user try-restart ollama.service 2>/dev/null || true
     else
