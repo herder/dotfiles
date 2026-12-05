@@ -1,0 +1,11 @@
+{{ if and (eq .chezmoi.os "linux") (not .headless) -}}
+#!/usr/bin/env bash
+set -euo pipefail
+# unit hash: {{ include "private_dot_config/systemd/user/xkb-guard.service" | sha256sum }}
+systemctl --user show-environment >/dev/null 2>&1 \
+  || { echo "no systemd user manager; cannot enable xkb-guard.service" >&2; exit 1; }
+systemctl --user daemon-reload
+systemctl --user enable xkb-guard.service
+# a reset that happened before the unit existed; the script itself, not the delayed unit
+~/.local/bin/xkb-guard
+{{ end -}}

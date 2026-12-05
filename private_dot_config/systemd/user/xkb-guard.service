@@ -1,0 +1,15 @@
+[Unit]
+Description=Restore Swedish+US layouts and the Super+Space toggle in COSMIC
+# Once per login, not on every change: the input-sources applets write their cached
+# config back on each keymap change, so a file watch ping-pongs with them. The
+# 2026-12-05 reset landed ~6s into the session; 20s clears it.
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+Type=oneshot
+ExecStartPre=/bin/sleep 20
+ExecStart=%h/.local/bin/xkb-guard
+
+[Install]
+WantedBy=graphical-session.target

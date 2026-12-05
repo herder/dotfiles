@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Puts Swedish+US and the Super+Space toggle back into COSMIC's xkb_config when
+# something resets it (a cosmic-settings upgrade did, 2026-12-05). Leaves the file
+# alone otherwise: the input-sources applet rotates the layout order on every switch,
+# which is why chezmoi doesn't own the file. Run once per login by xkb-guard.service.
+set -euo pipefail
+
+f="${XDG_CONFIG_HOME:-$HOME/.config}/cosmic/com.system76.CosmicComp/v1/xkb_config"
+[[ -f $f ]] || exit 0
+
+layouts=$(sed -nE 's/^[[:space:]]*layout: "([^"]*)".*/\1/p' "$f")
+if [[ ",$layouts," == *,se,* && ",$layouts," == *,us,* ]] \
+  && grep -q 'grp:win_space_toggle' "$f"; then
+  exit 0
+fi
+
+tmp=$(mktemp "$f.XXXXXX")
+sed -E \
+  -e 's/^([[:space:]]*layout: ).*/\1"se,us",/' \
+  -e 's/^([[:space:]]*variant: ).*/\1",",/' \
+  -e 's/^([[:space:]]*options: ).*/\1Some(",grp:win_space_toggle"),/' \
+  "$f" > "$tmp"
+mv "$tmp" "$f"
+echo "xkb-guard: restored se,us with grp:win_space_toggle (was layout \"$layouts\")"
