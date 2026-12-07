@@ -119,7 +119,7 @@
 "brew:htop" = "latest"
 "brew:libpq" = "latest"
 "brew:tig" = "latest"
-"brew:tldr" = "latest"
+"brew:tlrc" = "latest" # Homebrew dropped the tldr formula; tlrc ships the tldr binary
 "brew:tmux" = "latest"
 "brew-cask:1password" = "latest"
 "brew-cask:nikitabobko/tap/aerospace" = "latest"
@@ -128,7 +128,8 @@
 "brew-cask:1password-cli" = "latest"
 "brew-cask:docker" = "latest"
 "brew-cask:slack" = "latest"
-"brew-cask:steam" = "latest"
+# steam: its cask nests a tar.gz in the zip, which mise's brew-cask backend can't unpack
+# ("app artifact Steam.app was not found"); `brew install --cask steam` by hand.
 "brew-cask:tor-browser" = "latest"
 {{- end }}
 
