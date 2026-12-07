@@ -137,7 +137,7 @@ has_gui() {
 # 'op account list' can stay empty under app integration until the first sign-in;
 # 'op vault list' goes through the app and prompts for authorization there.
 op_ready() {
-  op account list 2>/dev/null | grep -q . || op vault list >/dev/null 2>&1
+  op account list 2>/dev/null | grep -q . || op vault list </dev/null >/dev/null 2>&1
 }
 
 start_1password_login() {
@@ -160,7 +160,7 @@ start_1password_login() {
       waited=$((waited + 2))
       if [ $((waited % 30)) -eq 0 ]; then
         echo "  still waiting — approve the prompt in the 1Password app; 'op vault list' says:"
-        op vault list 2>&1 >/dev/null | sed 's/^/    /'
+        op vault list </dev/null 2>&1 >/dev/null | sed 's/^/    /'
       fi
     done
     echo "1Password sign-in detected."
