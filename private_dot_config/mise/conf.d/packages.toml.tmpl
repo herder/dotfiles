@@ -102,7 +102,6 @@
 "apt:tailscale" = "latest"
 {{-   end }}
 {{- else if eq .osid "darwin" }}
-"brew:android-platform-tools" = "latest"
 "brew:atool" = "latest"
 # macOS ships bash 3.2; ~/.local/bin scripts use declare -A, mapfile, ${x^^}
 "brew:bash" = "latest"
@@ -126,7 +125,8 @@
 "brew-cask:karabiner-elements" = "latest"
 "brew-cask:wezterm" = "latest"
 "brew-cask:1password-cli" = "latest"
-"brew-cask:docker" = "latest"
+"brew-cask:android-platform-tools" = "latest"
+"brew-cask:docker-desktop" = "latest" # Homebrew renamed the docker cask
 "brew-cask:slack" = "latest"
 # steam: its cask nests a tar.gz in the zip, which mise's brew-cask backend can't unpack
 # ("app artifact Steam.app was not found"); `brew install --cask steam` by hand.
