@@ -134,9 +134,25 @@ has_gui() {
   fi
 }
 
+# op reads the app's settings to find it; macOS app-data protection (TCC) blocks the terminal
+# from other apps' group containers, and op then reports "No accounts configured".
+check_macos_app_data_access() {
+  [ "$OS" = macos ] || return 0
+  local f="$HOME/Library/Group Containers/2BUA8C4S2C.com.1password/Library/Application Support/1Password/Data/settings/settings.json"
+  case "$(head -c1 "$f" 2>&1 >/dev/null)" in
+    *"not permitted"*)
+      echo "macOS blocks this terminal from reading 1Password's app data, so 'op' cannot find the app." >&2
+      echo "Grant it: System Settings -> Privacy & Security -> Full Disk Access -> enable your terminal app," >&2
+      echo "then quit and reopen the terminal and re-run this script." >&2
+      exit 1
+      ;;
+  esac
+}
+
 # 'op account list' can stay empty under app integration until the first sign-in;
 # 'op vault list' goes through the app and prompts for authorization there.
 op_ready() {
+  check_macos_app_data_access
   op account list 2>/dev/null | grep -q . || op vault list </dev/null >/dev/null 2>&1
 }
 
