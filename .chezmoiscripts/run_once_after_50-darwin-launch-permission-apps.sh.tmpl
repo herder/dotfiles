@@ -1,0 +1,11 @@
+{{ if eq .chezmoi.os "darwin" -}}
+#!/bin/bash
+set -euo pipefail
+
+# Neither app does anything until launched once: the first launch is what raises the
+# Karabiner driver-extension/Input Monitoring prompts and AeroSpace's Accessibility
+# prompt, and what registers AeroSpace's start-at-login.
+open -a "Karabiner-Elements"
+open -a AeroSpace
+echo "Grant the prompts: Karabiner driver extension + Input Monitoring, AeroSpace Accessibility."
+{{ end -}}
