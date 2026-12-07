@@ -125,15 +125,28 @@ echo "  Settings -> Developer -> Use the SSH agent               (git clone over
 echo "Nothing below proceeds until both are on."
 echo ""
 
+# macOS has no DISPLAY; a local (non-SSH) session there always has the Aqua GUI.
+has_gui() {
+  if [ "$OS" = macos ]; then
+    [ -z "${SSH_CONNECTION:-}" ]
+  else
+    [ -n "${DISPLAY:-}" ] || [ -n "${WAYLAND_DISPLAY:-}" ]
+  fi
+}
+
 start_1password_login() {
   if op account list 2>/dev/null | grep -q .; then
     echo "1Password already signed in."
     return
   fi
 
-  if [ -n "${DISPLAY:-}" ] || [ -n "${WAYLAND_DISPLAY:-}" ]; then
+  if has_gui; then
     echo "Opening 1Password GUI... Please sign in."
-    1password &>/dev/null &
+    if [ "$OS" = macos ]; then
+      open -a 1Password
+    else
+      1password &>/dev/null &
+    fi
     echo "Waiting for you to sign in via the GUI..."
     local waited=0
     while ! op account list 2>/dev/null | grep -q .; do
