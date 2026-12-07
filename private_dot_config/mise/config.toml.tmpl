@@ -25,7 +25,9 @@ age = "latest"
 atuin = "latest"
 bat = "latest"
 bottom = "latest"
-btop = "latest"
+{{- if eq .chezmoi.os "linux" }}
+btop = "latest" # aqua ships Linux builds only; macOS gets brew:btop (conf.d/packages)
+{{- end }}
 chezmoi = "latest"
 delta = "latest"
 direnv = "latest"
@@ -37,7 +39,9 @@ just = "latest"
 lsd = "latest"
 neovim = "latest"
 oha = "latest"
-opencode = { version = "2.2.5", allow_builds = ["@opencode/cli"] } # pinned: work-critical tool, avoid silent latest drift
+# pinned: work-critical tool, avoid silent latest drift. Backend explicit: on macOS mise resolves
+# bare `opencode` to github:, which rejects allow_builds.
+"npm:@opencode/cli" = { version = "2.2.5", allow_builds = ["@opencode/cli"] }
 pandoc = "latest"
 ripgrep = "latest"
 starship = "latest"
