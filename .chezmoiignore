@@ -57,6 +57,9 @@
 {{ end }}
 
 {{ if ne .chezmoi.os "darwin" }}
+# macOS-only symlink to the app's socket, so ~/.ssh/config's IdentityAgent and
+# 1password.zsh's SSH_AUTH_SOCK work unchanged; on Linux the app owns ~/.1password.
+.1password
 .config/aerospace
 .config/karabiner
 .config/mise/conf.d/macos.toml
