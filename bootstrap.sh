@@ -134,8 +134,14 @@ has_gui() {
   fi
 }
 
+# 'op account list' can stay empty under app integration until the first sign-in;
+# 'op vault list' goes through the app and prompts for authorization there.
+op_ready() {
+  op account list 2>/dev/null | grep -q . || op vault list >/dev/null 2>&1
+}
+
 start_1password_login() {
-  if op account list 2>/dev/null | grep -q .; then
+  if op_ready; then
     echo "1Password already signed in."
     return
   fi
@@ -149,11 +155,12 @@ start_1password_login() {
     fi
     echo "Waiting for you to sign in via the GUI..."
     local waited=0
-    while ! op account list 2>/dev/null | grep -q .; do
+    while ! op_ready; do
       sleep 2
       waited=$((waited + 2))
       if [ $((waited % 30)) -eq 0 ]; then
-        echo "  still waiting — 'op account list' is empty until Settings -> Developer -> Integrate with 1Password CLI is enabled"
+        echo "  still waiting — approve the prompt in the 1Password app; 'op vault list' says:"
+        op vault list 2>&1 >/dev/null | sed 's/^/    /'
       fi
     done
     echo "1Password sign-in detected."
