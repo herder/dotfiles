@@ -35,7 +35,7 @@
 # checkout of claude-private, managed solely by its own auto-commit hook
 # (auto-commit-memory.sh) and SessionStart asset bootstrap (setup-assets.sh).
 # chezmoi must not write into it. Fresh-machine bootstrap is handled once by
-# .chezmoiscripts/run_once_install_claude_private.sh (clone-if-absent), never
+# .chezmoiscripts/run_once_after_install_claude_private.sh (clone-if-absent), never
 # re-pulled — that re-pull is what made an external clobber the live tree.
 
 {{- if and (not .ephemeral) (not .headless) }}
@@ -64,3 +64,9 @@
     refreshPeriod = "168h"
 {{- end }}
 
+
+# tpm itself; the plugins it manages come from .chezmoiscripts/run_onchange_after_tmux-plugins.
+[".tmux/plugins/tpm"]
+  type = "git-repo"
+  url = "https://github.com/tmux-plugins/tpm"
+  refreshPeriod = "168h"
