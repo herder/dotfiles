@@ -14,9 +14,11 @@ max_age=7200  # hide rather than show weather older than 2 h
 # netcheck's STUN goes over the underlay. Coordinates are cached per underlay IP.
 location() {
   [[ -r $loc_file ]] && { cat "$loc_file"; return; }
-  command -v tailscale >/dev/null || return
-  local ip coords cached
-  ip=$(timeout 15 tailscale netcheck --format=json 2>/dev/null | jq -r '.GlobalV4 // empty')
+  local ts ip coords cached
+  # The macOS app keeps its CLI inside the bundle, off PATH.
+  ts=$(command -v tailscale || echo /Applications/Tailscale.app/Contents/MacOS/Tailscale)
+  [[ -x $ts ]] || return
+  ip=$(timeout 15 "$ts" netcheck --format=json 2>/dev/null | jq -r '.GlobalV4 // empty')
   ip=${ip%:*}
   [[ -n $ip ]] || return
   if [[ -r $cache.geo ]] && read -r cached coords <"$cache.geo" && [[ $cached == "$ip" ]]; then
@@ -76,6 +78,8 @@ if [[ ${1:-} == --refresh ]]; then
   exit
 fi
 
-(($(age "$cache") > ttl && $(age "$cache.lock") > 60)) && setsid "$0" --refresh </dev/null >/dev/null 2>&1 &
+# setsid is util-linux, absent on macOS; there the redirected background job suffices.
+detach=$(command -v setsid || true)
+(($(age "$cache") > ttl && $(age "$cache.lock") > 60)) && $detach "$0" --refresh </dev/null >/dev/null 2>&1 &
 (($(age "$cache") <= max_age)) && cat "$cache" 2>/dev/null
 exit 0

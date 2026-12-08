@@ -1,9 +1,22 @@
 #!/usr/bin/env bash
-# Print the active xkb layout (first entry in cosmic-comp's xkb_config).
-# cosmic-applet-input-sources rotates that list when the layout switches,
-# so the head of it tracks the active group.
+# Print the active keyboard layout as a short code for the tmux status line.
 set -euo pipefail
 
+if [[ $(uname -s) == Darwin ]]; then
+  # HIToolbox records the selected input source; its layout name ("U.S.", "Swedish - Pro")
+  # is the only stable handle short of a compiled TIS call.
+  name=$(defaults read com.apple.HIToolbox AppleSelectedInputSources 2>/dev/null |
+    sed -n 's/.*"KeyboardLayout Name" = "*\([^";]*\)"*;.*/\1/p' | head -n1)
+  case $name in
+    U.S.*|ABC*) echo US ;;
+    Swedish*)   echo SE ;;
+    *)          name=${name%% *}; echo "${name:0:2}" | tr '[:lower:]' '[:upper:]' ;;
+  esac
+  exit
+fi
+
+# Linux: first entry in cosmic-comp's xkb_config. cosmic-applet-input-sources rotates
+# that list when the layout switches, so the head of it tracks the active group.
 config="${XDG_CONFIG_HOME:-$HOME/.config}/cosmic/com.system76.CosmicComp/v1/xkb_config"
 layout=$(awk -F'"' '/^[[:space:]]*layout:/ {print $2; exit}' "$config" | cut -d, -f1)
 printf '%s\n' "${layout^^}"

@@ -45,7 +45,6 @@
 .local/share/dbus-1
 .local/share/pop-launcher
 .local/bin/audio-switch
-.local/bin/kbd-layout
 .local/bin/monitor-switch
 .local/bin/prime-ifi-audio
 .local/bin/remind
