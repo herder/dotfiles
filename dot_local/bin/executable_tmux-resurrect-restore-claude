@@ -10,6 +10,8 @@
 #
 # Skips any pane that already has a live Claude — prevents the resume command
 # from being typed into a running Claude's input on manual prefix+Ctrl-r.
+# Resumes each session once: a second process on the same transcript races the
+# first on its work and flips the session's title back and forth.
 #
 # Silently no-ops if claude/tmux are missing or no sidecar exists — never causes
 # the enclosing resurrect restore to fail.
@@ -57,16 +59,17 @@ ancestor_pane() {
 # Build set of panes that already host a live Claude — those should be left
 # alone. Best-effort: if `claude agents --json` fails, assume no live sessions
 # and proceed (no worse than today).
-declare -A pane_has_claude
+declare -A pane_has_claude resumed
 agents_json="$(claude agents --json 2>/dev/null)" || agents_json=""
 if [[ -n "$agents_json" ]] && command -v jq >/dev/null 2>&1 \
    && echo "$agents_json" | jq -e 'type == "array"' >/dev/null 2>&1; then
-  while IFS= read -r pid; do
+  while IFS=$'\t' read -r pid sid; do
     [[ -z "$pid" ]] && continue
+    [[ -n "$sid" ]] && resumed["$sid"]=1
     if pane=$(ancestor_pane "$pid"); then
       pane_has_claude["$pane"]=1
     fi
-  done < <(echo "$agents_json" | jq -r '.[] | select(.kind == "interactive") | .pid' 2>/dev/null)
+  done < <(echo "$agents_json" | jq -r '.[] | select(.kind == "interactive") | [.pid, .sessionId] | @tsv' 2>/dev/null)
 fi
 
 # The transcript's latest AI title, unless the session has a /rename name (which
@@ -83,6 +86,8 @@ while IFS=$'\t' read -r pane sid _cwd; do
   [[ -z "$pane" || -z "$sid" ]] && continue
   [[ -n "${pane_exists[$pane]+x}" ]] || continue
   [[ -n "${pane_has_claude[$pane]+x}" ]] && continue
+  [[ -n "${resumed[$sid]+x}" ]] && continue
+  resumed["$sid"]=1
   name_arg=""
   if command -v jq >/dev/null 2>&1; then
     name="$(resume_name "$sid")"
