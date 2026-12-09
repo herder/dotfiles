@@ -50,3 +50,6 @@
 .zsh.after/istio.zsh
 .zsh.after/luarocks.zsh
 .zsh.after/scripts.zsh
+
+# Dead copy of the zsh config from the initial commit; ZDOTDIR is ~/.config/zsh.
+.config/zsh/zsh

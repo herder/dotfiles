@@ -94,7 +94,7 @@ setup_op_shell_plugins_using_functions() {
 # it play nicer with shell completion.
 # setup_op_shell_plugins_using_functions
 
-compdef _op op
+cached_eval op op completion zsh
 
 # Set SSH_AUTH_SOCK and let `IdentityAgent` override in case of remote host:
 #  https://developer.1password.com/docs/ssh/agent/forwarding/#modify-the-identityagent-configuration-on-the-remote-workstation
