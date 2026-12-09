@@ -57,6 +57,22 @@
 {{- $email := "niklas.herder@gmail.com" -}}
 {{- $name := promptStringOnce . "name" "Full name (for git etc.)" "Niklas Herder" -}}
 
+{{/* Resolve the sign-in address to a user UUID: op reports the address as
+     my.1password.eu with the desktop app and https://my.1password.eu without it (SSH),
+     and chezmoi's account lookup only matches one form. The UUID is the same in both. */}}
+{{- $opAddress := "my.1password.eu" -}}
+{{- if stdinIsATTY -}}
+{{-   $opAddress = promptStringOnce . "opAddress" "1Password sign-in address" $opAddress -}}
+{{- end -}}
+{{- $opAccount := $opAddress -}}
+{{- if lookPath "op" -}}
+{{-   range (output "op" "account" "list" "--format=json" | fromJson) -}}
+{{-     if eq (trimPrefix "https://" .url) $opAddress -}}
+{{-       $opAccount = .user_uuid -}}
+{{-     end -}}
+{{-   end -}}
+{{- end -}}
+
 [data]
     ephemeral = {{ $ephemeral }}
     email = {{ $email | quote }}
@@ -72,10 +88,12 @@
     ghProjectOwner = {{ $ghProjectOwner | quote }}
     ghProjectNumber = {{ $ghProjectNumber | quote }}
     ghUsername = {{ $ghUsername | quote }}
+    opAddress = {{ $opAddress | quote }}
+    opAccount = {{ $opAccount | quote }}
 
 [github]
     refreshPeriod = "12h"
-    accessToken = {{ onepasswordRead "op://Private/GH CLI/token" "my.1password.eu" | quote }}
+    accessToken = {{ onepasswordRead "op://Private/GH CLI/token" $opAccount | quote }}
 [merge]
     command = "nvim"
     args = [
