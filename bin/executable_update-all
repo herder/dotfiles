@@ -86,6 +86,10 @@ main() {
         # on Linux apt above already covers mise's apt: entries
         if [ "$(uname -s)" = Darwin ]; then
             run mise bootstrap packages upgrade --yes
+            # removes what the dotfiles no longer declare, hand-installed formulae
+            # included: no --yes, so it lists and asks. Self-updating casks need --force.
+            run mise bootstrap packages prune
+            run mise bootstrap packages prune --manager brew-cask
         fi
         # the ollama unit runs mise's binary; a running server keeps the old one
         systemctl --user try-restart ollama.service 2>/dev/null || true
