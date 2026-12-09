@@ -42,3 +42,11 @@
 
 # Native-installer Claude Code, superseded by mise's claude: it shadows the mise shim.
 .local/bin/claude
+
+# PATH entries for tools no longer installed (2026-12-09).
+.zsh.after/01_doom.zsh
+.zsh.after/dotfiles.zsh
+.zsh.after/idris.zsh
+.zsh.after/istio.zsh
+.zsh.after/luarocks.zsh
+.zsh.after/scripts.zsh
