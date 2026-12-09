@@ -45,6 +45,7 @@ typeset -gU cdpath fpath mailpath path
 path=(
 {{- if eq .chezmoi.os "darwin" }}
   /opt/homebrew/{bin,sbin} # mise's brew: packages
+  ~/.orbstack/bin # docker, docker-compose, kubectl; OrbStack doesn't touch /usr/local/bin
 {{- end }}
   /usr/local/{bin,sbin}
   ~/.local/bin
