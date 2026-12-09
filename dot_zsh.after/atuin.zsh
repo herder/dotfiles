@@ -1,1 +1,1 @@
-type atuin > /dev/null && eval "$(atuin gen-completions -s zsh)"
+cached_eval atuin atuin gen-completions -s zsh

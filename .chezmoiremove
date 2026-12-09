@@ -33,3 +33,12 @@
 .local/bin/uv
 .local/bin/uvx
 .local/bin/wtf
+
+# PATH duplicates (2026-12-09): .zprofile already adds ~/.local/bin and ~/.cargo/bin, mise's
+# rust adds ~/.cargo/bin, and rust.zsh put ~/.cargo/bin ahead of mise so stale cargo
+# installs shadowed mise tools.
+.zsh.before/01_local.zsh
+.zsh.after/rust.zsh
+
+# Native-installer Claude Code, superseded by mise's claude: it shadows the mise shim.
+.local/bin/claude

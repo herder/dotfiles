@@ -1,1 +1,1 @@
-type chezmoi >/dev/null && eval "$(chezmoi completion zsh)"
+cached_eval chezmoi chezmoi completion zsh
