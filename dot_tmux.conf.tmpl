@@ -63,6 +63,9 @@ setw -g mode-keys vi
 {{- if eq .chezmoi.os "darwin" }}
 set -s copy-command 'pbcopy'
 set -s set-clipboard on
+# OSC 52 from apps (often over ssh) lands in a tmux buffer but not always via WezTerm on the
+# macOS clipboard; copy it there ourselves, as on Linux.
+set-hook -g pane-set-clipboard 'run-shell -b "tmux save-buffer - | pbcopy"'
 {{- else }}
 set -s copy-command 'wl-copy'
 set -s set-clipboard on
