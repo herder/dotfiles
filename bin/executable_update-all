@@ -22,7 +22,7 @@ run() {
 op_signin_in_terminal() {
     export OP_BIOMETRIC_UNLOCK_ENABLED=false
     # without the app, op only knows accounts added by hand
-    if ! op account list 2>/dev/null | grep -q '^my\.1password\.eu '; then
+    if ! op account list 2>/dev/null | grep -q 'my\.1password\.eu'; then
         printf '   one-time per machine: op account add --address my.1password.eu\n'
         return 1
     fi
