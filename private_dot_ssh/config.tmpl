@@ -35,3 +35,8 @@ Host usg
   User niklas
 
 
+
+# The agent holds 7+ keys and sshd stops after MaxAuthTries (6); pin the one donny trusts.
+Host donny
+  IdentityFile ~/.ssh/privat_ssh.pub
+  IdentitiesOnly yes
