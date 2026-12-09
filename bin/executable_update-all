@@ -56,6 +56,17 @@ main() {
         run brew cleanup
     fi
 
+    if has softwareupdate; then
+        printf '   macOS (report only)\n'
+        # installing usually restarts the Mac mid-run: install from System Settings
+        run softwareupdate --list
+    fi
+
+    if has mas; then
+        printf '   App Store\n'
+        run sudo mas upgrade
+    fi
+
     if has flatpak; then
         printf '   flatpak\n'
         run flatpak update -y
