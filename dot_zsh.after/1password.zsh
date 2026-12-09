@@ -100,5 +100,10 @@ cached_eval op op completion zsh
 #  https://developer.1password.com/docs/ssh/agent/forwarding/#modify-the-identityagent-configuration-on-the-remote-workstation
 if [ -z "$SSH_CONNECTION" ]; then
 export SSH_AUTH_SOCK=~/.1password/agent.sock
+else
+  # Over SSH the remote's app would prompt on a screen nobody sees: sign commits via the
+  # forwarded agent (prompt lands locally), and let `op` ask for the password in-terminal.
+  export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=gpg.ssh.program GIT_CONFIG_VALUE_0=ssh-keygen
+  export OP_BIOMETRIC_UNLOCK_ENABLED=false
 fi
 
