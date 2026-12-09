@@ -67,6 +67,13 @@ pack = "latest"
 tilt = "latest"
 trivy = "latest"
 "github:one2nc/cloudlens" = "latest"
+
+# linters
+actionlint = "latest"
+shellcheck = "latest" # actionlint shells out to it for run: blocks
+yamllint = "latest"
+yq = "latest"
+
 ollama = "latest"
 claude = "latest"
 {{- if .work }}
