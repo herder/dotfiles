@@ -67,7 +67,8 @@ refresh() {
   printf '#[fg=%s]%s #[fg=#DCD7BA]%s°' "$color" "$icon" "$temp" >"$cache.tmp" && mv "$cache.tmp" "$cache"
 }
 
-age() { echo $(($(date +%s) - $(stat -c %Y "$1" 2>/dev/null || echo 0))); }
+# date -r, not stat -c: BSD stat (macOS, tmux PATH has no gnubin) rejects -c.
+age() { echo $(($(date +%s) - $(date -r "$1" +%s 2>/dev/null || echo 0))); }
 
 if [[ ${1:-} == --refresh ]]; then
   mkdir -p "${cache%/*}"
