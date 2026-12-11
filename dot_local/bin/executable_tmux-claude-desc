@@ -3,8 +3,9 @@
 # which the pane border, the prefix+s picker (tmux-claude-pick) and the alert jump read.
 # Driven by Claude Code hooks (UserPromptSubmit, Stop, SessionEnd).
 #
-#   tmux-claude-desc capture   # refresh THIS pane's @claude_desc
-#   tmux-claude-desc clear     # drop it (Claude exiting)
+#   tmux-claude-desc capture        # refresh THIS pane's @claude_desc
+#   tmux-claude-desc title "<text>" # pin a title (the /title skill) until a newer /rename
+#   tmux-claude-desc clear          # drop both (Claude exiting)
 
 set -euo pipefail
 
@@ -67,14 +68,15 @@ ai_title() {
 
 # The name the user gave the live Claude session in this pane with /rename, if any. Claude
 # Code keeps it in the session file (nameSource "user"), so no transcript scan is needed.
+# Prints "<epoch ms>\t<name>".
 user_name() {
-    local pane=$1 pid name
-    while IFS=$'\t' read -r pid name; do
+    local pane=$1 pid since name
+    while IFS=$'\t' read -r pid since name; do
         kill -0 "$pid" 2>/dev/null || continue
-        printf '%s' "$name"
+        printf '%s\t%s' "$since" "$name"
         return
     done < <(PATH="$HOME/.local/share/mise/shims:$PATH" jq -r --arg p ".$pane" \
-        'select(.tmux and (.tmux | endswith($p)) and .nameSource == "user" and .name) | "\(.pid)\t\(.name)"' \
+        'select(.tmux and (.tmux | endswith($p)) and .nameSource == "user" and .name) | "\(.pid)\t\(.nameSince // 0)\t\(.name)"' \
         "$HOME"/.claude/sessions/*.json 2>/dev/null)
 }
 
@@ -88,10 +90,19 @@ capture() {
     local pane=${TMUX_PANE:-}
     [ -z "$pane" ] && exit 0
     local desc path
-    desc=$(clean "$(user_name "$pane")")
+    local renamed rename_at title title_at
+    renamed=$(user_name "$pane")
+    rename_at=${renamed%%$'\t'*}
+    desc=$(clean "${renamed#*$'\t'}")
     # A bare /rename generates a kebab-case slug; show it like the session-start titles.
     if printf '%s' "$desc" | grep -qE '^[a-z0-9]+(-[a-z0-9]+)+$'; then
         desc=$(printf '%s' "$desc" | awk '{ gsub(/-/, " "); print toupper(substr($0, 1, 1)) substr($0, 2) }')
+    fi
+    # A /title pinned after the last /rename wins over it; a later /rename takes over again.
+    title=$(tmux display -p -t "$pane" '#{@claude_title}' 2>/dev/null) || title=""
+    title_at=$(tmux display -p -t "$pane" '#{@claude_title_at}' 2>/dev/null) || title_at=0
+    if [ -n "$title" ] && [ "${title_at:-0}" -gt "${rename_at:-0}" ] 2>/dev/null; then
+        desc=$(clean "$title")
     fi
     if [ -z "$desc" ]; then
         desc=$("$HOME/.local/bin/claude-pane-worktrees" "$pane" 2>/dev/null | cut -f4) || desc=""
@@ -113,10 +124,24 @@ clear_pane() {
     local pane=${TMUX_PANE:-}
     [ -z "$pane" ] && exit 0
     tmux set-option -p -t "$pane" -u @claude_desc 2>/dev/null || true
+    tmux set-option -p -t "$pane" -u @claude_title 2>/dev/null || true
+    tmux set-option -p -t "$pane" -u @claude_title_at 2>/dev/null || true
+}
+
+# Milliseconds, to compare with the session file's nameSince.
+set_title() {
+    local pane=${TMUX_PANE:-} text
+    [ -z "$pane" ] && { echo "tmux-claude-desc: not in tmux" >&2; exit 1; }
+    text=$(clean "${1:-}")
+    [ -z "$text" ] && { echo "usage: tmux-claude-desc title \"<text>\"" >&2; exit 2; }
+    tmux set-option -p -t "$pane" @claude_title "$text"
+    tmux set-option -p -t "$pane" @claude_title_at "$(($(date +%s) * 1000))"
+    capture
 }
 
 case "${1:-}" in
     capture) capture ;;
     clear)   clear_pane ;;
-    *) echo "usage: tmux-claude-desc {capture|clear}" >&2; exit 2 ;;
+    title)   set_title "${2:-}" ;;
+    *) echo "usage: tmux-claude-desc {capture|title <text>|clear}" >&2; exit 2 ;;
 esac
