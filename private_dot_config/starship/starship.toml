@@ -4,6 +4,7 @@
 palette = 'kanagawa'
 
 format = """
+$hostname\
 [](fg:wave_blue)\
 $directory\
 [](fg:wave_blue bg:ink4)\
@@ -36,6 +37,11 @@ surimi_orange = '#ffa066'
 wave_red = '#e46876'
 oni_violet = '#957fb8'
 sakura_pink = '#d27e99'
+
+[hostname]
+ssh_symbol = '󰣀 '
+style = 'fg:wave_red bold'
+format = '[$ssh_symbol$hostname]($style) '
 
 [fill]
 symbol = ' '
