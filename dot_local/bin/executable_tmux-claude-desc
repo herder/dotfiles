@@ -89,6 +89,10 @@ capture() {
     [ -z "$pane" ] && exit 0
     local desc path
     desc=$(clean "$(user_name "$pane")")
+    # A bare /rename generates a kebab-case slug; show it like the session-start titles.
+    if printf '%s' "$desc" | grep -qE '^[a-z0-9]+(-[a-z0-9]+)+$'; then
+        desc=$(printf '%s' "$desc" | awk '{ gsub(/-/, " "); print toupper(substr($0, 1, 1)) substr($0, 2) }')
+    fi
     if [ -z "$desc" ]; then
         desc=$("$HOME/.local/bin/claude-pane-worktrees" "$pane" 2>/dev/null | cut -f4) || desc=""
         desc=$(clean "$desc")
