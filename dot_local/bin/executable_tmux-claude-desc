@@ -65,8 +65,22 @@ ai_title() {
         "$HOME"/.claude/sessions/*.json 2>/dev/null)
 }
 
-# Best description first: a claimed worktree's task line (written on purpose; the
-# session started in the main checkout, so locks, not cwd); Claude's pane title; its
+# The name the user gave the live Claude session in this pane with /rename, if any. Claude
+# Code keeps it in the session file (nameSource "user"), so no transcript scan is needed.
+user_name() {
+    local pane=$1 pid name
+    while IFS=$'\t' read -r pid name; do
+        kill -0 "$pid" 2>/dev/null || continue
+        printf '%s' "$name"
+        return
+    done < <(PATH="$HOME/.local/share/mise/shims:$PATH" jq -r --arg p ".$pane" \
+        'select(.tmux and (.tmux | endswith($p)) and .nameSource == "user" and .name) | "\(.pid)\t\(.name)"' \
+        "$HOME"/.claude/sessions/*.json 2>/dev/null)
+}
+
+# Best description first: the session's /rename (the user said so); a claimed worktree's
+# task line (written on purpose; the session started in the main checkout, so locks, not
+# cwd); Claude's pane title; its
 # transcript aiTitle when the title is a placeholder ("claude: <repo>" from
 # SessionStart, generic "Claude Code"). Nothing usable keeps the old one; only
 # SessionEnd clears.
@@ -74,8 +88,11 @@ capture() {
     local pane=${TMUX_PANE:-}
     [ -z "$pane" ] && exit 0
     local desc path
-    desc=$("$HOME/.local/bin/claude-pane-worktrees" "$pane" 2>/dev/null | cut -f4) || desc=""
-    desc=$(clean "$desc")
+    desc=$(clean "$(user_name "$pane")")
+    if [ -z "$desc" ]; then
+        desc=$("$HOME/.local/bin/claude-pane-worktrees" "$pane" 2>/dev/null | cut -f4) || desc=""
+        desc=$(clean "$desc")
+    fi
     if [ -z "$desc" ]; then
         desc=$(clean "$(tmux display -p -t "$pane" '#{pane_title}' 2>/dev/null)")
         case "$desc" in claude:*|"Claude Code") desc=$(clean "$(ai_title "$pane")") ;; esac
