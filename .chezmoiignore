@@ -1,3 +1,8 @@
+# Repo-only files: docs for the source tree, and the script that installs chezmoi itself.
+README.md
+bootstrap.sh
+docs
+
 {{ if not .work }}
 # Work tooling: the standup summary reads Stravito GitHub activity and posts to
 # the Stravito Slack. A personal machine must not be able to do either.
