@@ -1,0 +1,8 @@
+{{- if not .headless -}}
+#!/usr/bin/env bash
+# Default terminal for apps that ask XDG for one (the mime types COSMIC Settings'
+# Default Applications page writes). Super+T is system_actions in the COSMIC config.
+set -euo pipefail
+xdg-mime default org.wezfurlong.wezterm.desktop x-scheme-handler/terminal application/x-terminal-emulator
+# vim: ft=bash
+{{- end }}

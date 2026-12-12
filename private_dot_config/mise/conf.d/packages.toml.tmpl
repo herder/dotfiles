@@ -23,6 +23,7 @@
 "pacman:ttf-jetbrains-mono-nerd" = "latest"
 "pacman:ttf-nerd-fonts-symbols" = "latest"
 "pacman:unzip" = "latest"
+"pacman:wezterm" = "latest"
 "pacman:yakuake" = "latest"
 "pacman:zip" = "latest"
 "pacman:whois" = "latest"
@@ -77,6 +78,8 @@
 "apt:zsh" = "latest"
 {{-   if not .headless }}
 "apt:1password" = "latest"
+# stable is 20240203, older than COSMIC itself; nightly is what upstream recommends
+"apt:wezterm-nightly" = "latest"
 "apt:ddcutil" = "latest"
 "apt:lsp-plugins-ladspa" = "latest"
 "apt:wl-clipboard" = "latest"
@@ -167,4 +170,15 @@
 uris = "https://pkgs.tailscale.com/stable/ubuntu"
 key = "https://pkgs.tailscale.com/stable/ubuntu/{{ .chezmoi.osRelease.ubuntuCodename }}.noarmor.gpg"
 fingerprint = "2596 A99E AAB3 3821 893C 0A79 458C A832 957F 5868"
+{{- end }}
+
+{{- if and (eq .osid "linux-pop") (not .headless) }}
+
+# Upstream's repo is flat ("* *"). Key verified 2026-12-12 against apt.fury.io/wez/gpg.key.
+[bootstrap.apt.sources.wezterm]
+uris = "https://apt.fury.io/wez/"
+suites = "*"
+components = "*"
+key = "https://apt.fury.io/wez/gpg.key"
+fingerprint = "0CA6 0311 6C96 0BAF B2BF  310B D7BA 31CF 90C4 B319"
 {{- end }}

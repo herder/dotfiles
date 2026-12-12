@@ -1,0 +1,6 @@
+// Merged key by key over /usr/share/cosmic/…/system_actions (cosmic-settings-daemon
+// extends the system map with this one), so only overrides belong here.
+{
+    // Super+T
+    Terminal: "wezterm",
+}
