@@ -5,6 +5,10 @@
 # cmd-a/f/w/space/tab/slash and cmd-arrows (line start/end). Never bare alt: on the
 # Swedish layout Option types @ $ | [ ] { }.
 
+config-version = 2
+# v2 stops inferring these from the cmd-N bindings; keep 1-9 alive when empty, as v1 did
+persistent-workspaces = ["1", "2", "3", "4", "5", "6", "7", "8", "9"]
+
 start-at-login = true
 
 enable-normalization-flatten-containers = true
