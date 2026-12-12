@@ -32,9 +32,34 @@ op_signin_in_terminal() {
     session=$(op signin ${account:+--account "$account"}) && eval "$session"
 }
 
+# Ask for the password once, up front, rather than at whichever step first needs it
+# halfway through the run; refresh the timestamp until this script exits.
+sudo_upfront() {
+    has sudo && sudo -v || return 1
+    parent=$$
+    while kill -0 "$parent" 2>/dev/null; do sudo -n true; sleep 50; done 2>/dev/null &
+}
+
+# Install what needs no reboot (Command Line Tools, Safari, …); only list the rest,
+# since those restart the Mac mid-run: install them from System Settings.
+macos_updates() {
+    list=$(softwareupdate --list 2>&1)
+    printf '%s\n' "$list"
+    printf '%s\n' "$list" | awk '
+        /^\* Label: / { sub(/^\* Label: /, ""); label = $0; next }
+        label != "" && /Title:/ { if ($0 !~ /Action: /) print label; label = "" }
+    ' | while IFS= read -r label; do
+        run sudo softwareupdate --install "$label"
+    done
+}
+
 # Everything lives in main() so the shell parses the whole file before running
 # any of it: chezmoi rewrites this very script, and dash reads by byte offset.
 main() {
+    if has apt || has mas || has softwareupdate || has flatpak; then
+        sudo_upfront || printf '\033[1;33m   ⚠ no sudo: privileged steps will prompt or fail\033[0m\n'
+    fi
+
     # Dotfiles first — chezmoi's scripts install the apt repos and the tools every
     # later section consumes, so applying them last leaves each step a run behind.
     section "Dotfiles"
@@ -74,9 +99,8 @@ main() {
     fi
 
     if has softwareupdate; then
-        printf '   macOS (report only)\n'
-        # installing usually restarts the Mac mid-run: install from System Settings
-        run softwareupdate --list
+        printf '   macOS\n'
+        macos_updates
     fi
 
     if has mas; then
