@@ -135,13 +135,15 @@
 "brew-cask:orbstack" = "latest" # lighter and faster than Docker Desktop; free for personal use only
 "brew-cask:plex" = "latest"
 "brew-cask:qobuz" = "latest"
-"brew-cask:raycast" = "latest" # extensions: .chezmoiscripts/run_onchange_after_60-darwin-raycast
 "brew-cask:slack" = "latest"
 # steam: its cask nests a tar.gz in the zip, which mise's brew-cask backend can't unpack
 # ("app artifact Steam.app was not found"); `brew install --cask steam` by hand.
 "brew-cask:tor-browser" = "latest"
 {{-   if .personal }}
 "brew-cask:discord" = "latest"
+{{-   end }}
+{{-   if get . "raycast" }}
+"brew-cask:raycast" = "latest" # extensions and removal: .chezmoiscripts/run_onchange_after_60-darwin-raycast
 {{-   end }}
 {{-   if .tailscale }}
 # The app, not the tailscale formula: on macOS the system extension is what joins the tailnet.

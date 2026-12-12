@@ -6,6 +6,7 @@
 {{- $personal := false -}}{{/* true if this machine should have personal secrets */}}
 {{- $tailscale := false -}}{{/* true to install Tailscale and join the tailnet */}}
 {{- $keybase := false -}}{{/* true to install Keybase (KBFS wedges suspend on laptops; opt in deliberately) */}}
+{{- $raycast := false -}}{{/* macOS: true to install Raycast (closed source, telemetry with no off switch; opt in deliberately) */}}
 {{- "" -}}
 
 {{- $osID := .chezmoi.os -}}
@@ -41,6 +42,9 @@
 {{-   $laptop = promptBoolOnce . "laptop" "laptop" -}}
 {{-   $keybase = promptBoolOnce . "keybase" "install Keybase" -}}
 {{-   $tailscale = promptBoolOnce . "tailscale" "install Tailscale" -}}
+{{-   if eq .chezmoi.os "darwin" -}}
+{{-     $raycast = promptBoolOnce . "raycast" "install Raycast (no removes it)" -}}
+{{-   end -}}
 {{- else if and (not $ephemeral) (not (stdinIsATTY)) -}}
 {{-   $ephemeral = true -}}
 {{-   $headless = true -}}
@@ -84,6 +88,7 @@
     personal = {{ $personal }}
     keybase = {{ $keybase }}
     tailscale = {{ $tailscale }}
+    raycast = {{ $raycast }}
     osid = {{ $osID | quote }}
     ghProjectOwner = {{ $ghProjectOwner | quote }}
     ghProjectNumber = {{ $ghProjectNumber | quote }}

@@ -2,6 +2,18 @@
 #!/bin/bash
 set -euo pipefail
 
+# Spotlight's ⌘Space is symbolic hotkey 64
+spotlight_hotkey() {
+    defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 64 \
+        "<dict><key>enabled</key><$1/><key>value</key><dict><key>parameters</key><array><integer>32</integer><integer>49</integer><integer>1048576</integer></array><key>type</key><string>standard</string></dict></dict>"
+    /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u || true
+}
+
+{{/* unset until chezmoi init asks: neither install nor remove */}}
+{{ if not (hasKey . "raycast") -}}
+echo "Raycast: undecided, run chezmoi init to answer the question"
+{{ else if .raycast -}}
+
 # Raycast has no CLI or config file for extensions: each deeplink opens its store
 # page, one click to install. Already-installed ones just show "Open". Editing this
 # list re-runs the script.
@@ -19,10 +31,8 @@ extensions=(
 )
 
 # ⌘Space goes to Raycast, as Super does to the launcher on COSMIC: free it from
-# Spotlight (symbolic hotkey 64); pick ⌘Space in Raycast's onboarding.
-defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 64 \
-    '<dict><key>enabled</key><false/><key>value</key><dict><key>parameters</key><array><integer>32</integer><integer>49</integer><integer>1048576</integer></array><key>type</key><string>standard</string></dict></dict>'
-/System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u || true
+# Spotlight; pick ⌘Space in Raycast's onboarding.
+spotlight_hotkey false
 
 # by path: Launch Services may not know an app installed seconds ago by name yet
 open /Applications/Raycast.app
@@ -32,4 +42,18 @@ for e in "${extensions[@]}"; do
     sleep 1
 done
 echo "Raycast: click Install on each store page; set ⌘Space as the hotkey if onboarding asks."
+{{- else -}}
+# Opted out (chezmoi's raycast question): remove the app, hand ⌘Space back to
+# Spotlight. Settings and clipboard history stay in ~/Library until zapped by hand.
+if [ -d /Applications/Raycast.app ]; then
+    osascript -e 'quit app "Raycast"' 2>/dev/null || true
+    if command -v brew >/dev/null && brew list --cask raycast >/dev/null 2>&1; then
+        brew uninstall --cask raycast
+    else
+        rm -rf /Applications/Raycast.app
+    fi
+    echo "Raycast removed."
+fi
+spotlight_hotkey true
+{{ end -}}
 {{ end -}}
