@@ -89,6 +89,8 @@
 "apt:libdrm-dev" = "latest"
 {{-   end }}
 {{-   if and .personal (not .headless) }}
+# Pop's proprietary repo packages it; Ubuntu's archive does not
+"apt:discord" = "latest"
 "apt:lutris" = "latest"
 "apt:steam" = "latest"
 "apt:torbrowser-launcher" = "latest"
@@ -137,6 +139,9 @@
 # steam: its cask nests a tar.gz in the zip, which mise's brew-cask backend can't unpack
 # ("app artifact Steam.app was not found"); `brew install --cask steam` by hand.
 "brew-cask:tor-browser" = "latest"
+{{-   if .personal }}
+"brew-cask:discord" = "latest"
+{{-   end }}
 {{-   if .tailscale }}
 # The app, not the tailscale formula: on macOS the system extension is what joins the tailnet.
 "brew-cask:tailscale-app" = "latest"
