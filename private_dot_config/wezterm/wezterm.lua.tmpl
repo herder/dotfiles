@@ -5,6 +5,10 @@ local config = wezterm.config_builder()
 
 -- Single source: COSMIC Terminal's font_name (a quoted string, valid Lua as-is)
 config.font = wezterm.font({{ include "private_dot_config/cosmic/com.system76.CosmicTerm/v1/font_name" | trim }})
+-- Cascadia ss01: cursive italics (only italic glyphs change). Deliberately beyond
+-- cosmic-term, which has no OpenType feature settings. The list replaces WezTerm's
+-- default, hence kern/liga/clig.
+config.harfbuzz_features = { "kern", "liga", "clig", "ss01" }
 {{- if eq .chezmoi.os "darwin" }}
 -- macOS counts 72 dpi per logical px (Linux 96), so 10.5 would be 10.5px. 11pt on the
 -- M1 Air (227 ppi, 2x) is ~2.5mm a line, matching biglebowski's panel at 1.5x.
