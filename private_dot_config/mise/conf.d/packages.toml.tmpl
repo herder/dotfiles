@@ -132,6 +132,9 @@
 "brew:tig" = "latest"
 "brew:tlrc" = "latest" # Homebrew dropped the tldr formula; tlrc ships the tldr binary
 "brew:tmux" = "latest"
+{{-   if get . "yubikey" }}
+"brew:ykman" = "latest" # PIV certificates for smart card login
+{{-   end }}
 "brew-cask:1password" = "latest"
 "brew-cask:nikitabobko/tap/aerospace" = "latest"
 "brew-cask:karabiner-elements" = "latest"

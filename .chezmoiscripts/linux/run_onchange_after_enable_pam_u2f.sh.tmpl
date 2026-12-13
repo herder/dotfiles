@@ -16,17 +16,18 @@ if [[ -s $legacy ]]; then
   rm "$tmp"
 fi
 
-# A touch is an alternative to fingerprint and password, not a second factor: a lost key
-# must not lock anyone out. default=ignore means a missing key or mapping just falls
-# through. Priority above fprintd-local (261) so an absent key fails fast before the
-# 30s fingerprint wait; libpam-u2f ships no profile of its own.
+# Fingerprint alone, or key touch AND password: the password is easy to remember, not to
+# guess, so on its own it must not be enough. Below fprintd-local (261) so a fingerprint
+# still skips the key, above unix (256) so the touch comes first; die = no key, no password.
+# nouserok: a user with no key enrolled here keeps password-only login until u2f-enroll.
+# Lost every key? Boot a live USB, unlock LUKS with the long passphrase, pam-auth-update --disable u2f-local.
 sudo tee "$profile" >/dev/null <<PROFILE
 Name: YubiKey (pam_u2f) authentication
 Default: no
-Priority: 262
+Priority: 258
 Auth-Type: Primary
 Auth:
-	[success=end default=ignore]	pam_u2f.so authfile=$mappings cue
+	[success=ok default=die]	pam_u2f.so authfile=$mappings cue nouserok
 PROFILE
 sudo pam-auth-update --enable u2f-local
 

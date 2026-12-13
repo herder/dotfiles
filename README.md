@@ -128,7 +128,8 @@ drift. A new tool goes into mise, never into an install script. chezmoi external
 Over SSH, commits sign through the forwarded agent and `op` asks for the password in the
 terminal, because the remote app's prompt would go to a screen nobody is watching.
 YubiKey behind the `yubikey` prompt: `yubikey-luks` for disk unlock (enrolled by hand), and a
-`pam_u2f` profile that makes a touch an alternative to fingerprint and password. Keys are
+`pam_u2f` profile that makes a password count only with a key touch (fingerprint alone still
+works). Keys are
 enrolled per machine into root-owned `/etc/u2f_mappings`: the first apply offers, `u2f-enroll`
 adds more; [keyd](https://github.com/rvaiya/keyd) caps→esc on
 every Linux machine. All secrets are `onepasswordRead` template calls; nothing secret is in

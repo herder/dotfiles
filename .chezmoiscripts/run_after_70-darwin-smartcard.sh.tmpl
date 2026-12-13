@@ -1,0 +1,27 @@
+{{ if eq .chezmoi.os "darwin" -}}
+#!/bin/bash
+set -euo pipefail
+
+# Smart-card-only login: the YubiKey's PIV identity and PIN replace the password everywhere,
+# FileVault at boot included. macOS has no password-plus-card mode. Runs every apply because
+# pairing happens by hand (docs/macos-smart-card-login.md); sudo only when the state changes.
+plist=/Library/Preferences/com.apple.security.smartcard
+current=$(defaults read "$plist" enforceSmartCard 2>/dev/null || echo 0)
+
+{{ if get . "yubikey" -}}
+# At least two paired keys before enforcing: with one, losing it means a recoveryOS trip.
+paired=$(sc_auth list -u "$USER" 2>/dev/null | grep -c . || true)
+if (( paired >= 2 )); then
+  if [[ $current != 1 ]]; then
+    sudo defaults write "$plist" enforceSmartCard -bool true
+    echo "smart card: login now requires a paired YubiKey"
+  fi
+else
+  echo "smart card: $paired YubiKey(s) paired for $USER, not enforcing below 2; see docs/macos-smart-card-login.md" >&2
+fi
+{{ else -}}
+if [[ $current == 1 ]]; then
+  sudo defaults write "$plist" enforceSmartCard -bool false
+fi
+{{ end -}}
+{{ end -}}
