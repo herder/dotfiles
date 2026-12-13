@@ -60,7 +60,6 @@
 "apt:git-lfs" = "latest"
 "apt:htop" = "latest"
 "apt:ldnsutils" = "latest"
-"apt:libpam-u2f" = "latest"
 "apt:libjack-dev" = "latest"
 "apt:neofetch" = "latest"
 "apt:patchelf" = "latest"
@@ -73,8 +72,6 @@
 "apt:urlscan" = "latest"
 "apt:uuid-runtime" = "latest"
 "apt:whois" = "latest"
-"apt:yubikey-luks" = "latest"
-"apt:yubikey-manager" = "latest"
 "apt:zsh" = "latest"
 {{-   if not .headless }}
 "apt:1password" = "latest"
@@ -105,6 +102,12 @@
 {{-   end }}
 {{-   if .tailscale }}
 "apt:tailscale" = "latest"
+{{-   end }}
+{{-   if get . "yubikey" }}
+"apt:libpam-u2f" = "latest"
+"apt:pamu2fcfg" = "latest"
+"apt:yubikey-luks" = "latest"
+"apt:yubikey-manager" = "latest"
 {{-   end }}
 {{- else if eq .osid "darwin" }}
 "brew:atool" = "latest"

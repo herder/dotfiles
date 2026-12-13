@@ -1,0 +1,46 @@
+{{ if eq .osid "linux-pop" -}}
+#!/usr/bin/env bash
+set -euo pipefail
+
+profile=/usr/share/pam-configs/u2f-local
+
+{{ if get . "yubikey" -}}
+# A touch is an alternative to fingerprint and password, not a second factor: a lost key
+# must not lock anyone out. default=ignore means a missing key or mapping just falls
+# through. Priority above fprintd-local (261) so an absent key fails fast before the
+# 30s fingerprint wait; libpam-u2f ships no profile of its own.
+sudo tee "$profile" >/dev/null <<'PROFILE'
+Name: YubiKey (pam_u2f) authentication
+Default: no
+Priority: 262
+Auth-Type: Primary
+Auth:
+	[success=end default=ignore]	pam_u2f.so cue
+PROFILE
+sudo pam-auth-update --enable u2f-local
+
+# pam_u2f's default authfile; origin defaults to pam://$HOSTNAME, so keys are per machine.
+keys="$HOME/.config/Yubico/u2f_keys"
+if [[ ! -s $keys ]]; then
+  if [[ -t 0 ]] && [[ -n $(ykman list 2>/dev/null) ]]; then
+    mkdir -p "${keys%/*}"
+    # One try only: a retry every apply would burn FIDO2 PIN attempts (8, then a reset wipes the key).
+    echo "Touch your YubiKey to register it for login (asks for the FIDO2 PIN if one is set)..."
+    if (umask 077 && pamu2fcfg >"$keys.tmp"); then
+      mv "$keys.tmp" "$keys"
+    else
+      rm -f "$keys.tmp"
+      echo "pam_u2f: registration failed; register by hand: (umask 077; pamu2fcfg > $keys)" >&2
+    fi
+  else
+    echo "pam_u2f: no YubiKey registered; insert it and run: (umask 077; pamu2fcfg > $keys)" >&2
+  fi
+fi
+{{ else -}}
+if [[ -e $profile ]]; then
+  sudo pam-auth-update --disable u2f-local
+  sudo rm "$profile"
+  sudo pam-auth-update --package
+fi
+{{ end -}}
+{{ end -}}

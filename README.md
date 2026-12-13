@@ -127,7 +127,9 @@ drift. A new tool goes into mise, never into an install script. chezmoi external
 **Security** — 1Password SSH agent (`IdentityAgent` in `~/.ssh/config`), SSH commit signing.
 Over SSH, commits sign through the forwarded agent and `op` asks for the password in the
 terminal, because the remote app's prompt would go to a screen nobody is watching.
-YubiKey (`libpam-u2f`, `yubikey-luks`); [keyd](https://github.com/rvaiya/keyd) caps→esc on
+YubiKey behind the `yubikey` prompt: `yubikey-luks` for disk unlock (enrolled by hand), and a
+`pam_u2f` profile that makes a touch an alternative to fingerprint and password, registering
+the key into `~/.config/Yubico/u2f_keys` on first apply; [keyd](https://github.com/rvaiya/keyd) caps→esc on
 every Linux machine. All secrets are `onepasswordRead` template calls; nothing secret is in
 the repo.
 

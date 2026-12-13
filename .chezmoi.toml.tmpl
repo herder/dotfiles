@@ -7,6 +7,7 @@
 {{- $tailscale := false -}}{{/* true to install Tailscale and join the tailnet */}}
 {{- $keybase := false -}}{{/* true to install Keybase (KBFS wedges suspend on laptops; opt in deliberately) */}}
 {{- $raycast := false -}}{{/* macOS: true to install Raycast (closed source, telemetry with no off switch; opt in deliberately) */}}
+{{- $yubikey := false -}}{{/* true to use a YubiKey for login (pam_u2f) and LUKS unlock (yubikey-luks) */}}
 {{- "" -}}
 
 {{- $osID := .chezmoi.os -}}
@@ -45,6 +46,7 @@
 {{-   if eq .chezmoi.os "darwin" -}}
 {{-     $raycast = promptBoolOnce . "raycast" "install Raycast (no removes it)" -}}
 {{-   end -}}
+{{-   $yubikey = promptBoolOnce . "yubikey" "use a YubiKey for login and disk encryption" -}}
 {{- else if and (not $ephemeral) (not (stdinIsATTY)) -}}
 {{-   $ephemeral = true -}}
 {{-   $headless = true -}}
@@ -89,6 +91,7 @@
     keybase = {{ $keybase }}
     tailscale = {{ $tailscale }}
     raycast = {{ $raycast }}
+    yubikey = {{ $yubikey }}
     osid = {{ $osID | quote }}
     ghProjectOwner = {{ $ghProjectOwner | quote }}
     ghProjectNumber = {{ $ghProjectNumber | quote }}
