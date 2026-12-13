@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Enrol the inserted YubiKey for login on this machine (pam_u2f); run once per key.
+# Credentials are bound to this host (origin pam://$HOSTNAME), so each machine enrols its own.
+set -euo pipefail
+
+mappings=/etc/u2f_mappings
+
+case $(ykman list 2>/dev/null | wc -l) in
+  0) echo "${0##*/}: insert a YubiKey first" >&2; exit 1 ;;
+  1) ;;
+  *) echo "${0##*/}: more than one YubiKey inserted; leave only the one to enrol" >&2; exit 1 ;;
+esac
+
+current=$(grep -m1 "^$USER:" "$mappings" 2>/dev/null || true)
+echo "Touch your YubiKey (asks for its FIDO2 PIN if one is set)..."
+if [[ -n $current ]]; then
+  line=$current$(pamu2fcfg -n)
+else
+  line=$(pamu2fcfg -u "$USER")
+fi
+
+tmp=$(mktemp)
+trap 'rm -f "$tmp"' EXIT
+{ grep -v "^$USER:" "$mappings" 2>/dev/null || true; printf '%s\n' "$line"; } >"$tmp"
+# Root-owned, or anything running as you could enrol its own key and sudo with it
+sudo install -m 0644 -o root -g root "$tmp" "$mappings"
+echo "Enrolled: $(awk -F: -v u="$USER" '$1 == u { print NF - 1 }' "$mappings") key(s) for $USER on $(hostname)"

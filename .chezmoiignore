@@ -37,6 +37,11 @@ docs
 .local/share/dbus-1/services/org.mpris.MediaPlayer2.playerctld.service
 {{ end }}
 
+{{ if not (get . "yubikey") }}
+# Pairs with .chezmoiscripts/linux/run_onchange_after_enable_pam_u2f.sh.tmpl.
+.local/bin/u2f-enroll
+{{ end }}
+
 {{ if ne .chezmoi.os "linux" }}
 # Linux desktop: its scripts, COSMIC, the PipeWire stack, systemd, XDG entries,
 # the docker-run Syncthing, and the tools built on them.
@@ -55,6 +60,7 @@ docs
 .local/bin/remind
 .local/bin/reset-ifi-audio
 .local/bin/sudo-askpass
+.local/bin/u2f-enroll
 .local/bin/xkb-guard
 .zsh.before/01_linuxbrew.zsh
 .zsh.after/01_linuxbrew.zsh
