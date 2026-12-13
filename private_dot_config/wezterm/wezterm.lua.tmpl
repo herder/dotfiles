@@ -73,7 +73,7 @@ config.color_scheme = appearance:find("Dark") and "COSMIC Dark" or "COSMIC Light
 {{- $frost := regexReplaceAll "([a-z])([0-9])" (include (print $builder "frosted.tmpl") | trim | snakecase) "${1}_${2}" }}
 {{- $alpha := regexFind (printf "\\b%s: [0-9.]+" $frost) (include (print $builder "alpha_map.tmpl")) | splitList ": " | last }}
 {{- if not $alpha }}{{ fail (printf "wezterm: frost level %q not in alpha_map" $frost) }}{{ end }}
-config.window_background_opacity = {{ if eq (include (print $builder "frosted_windows.tmpl") | trim) "true" }}{{ minf 1.0 (addf $alpha 0.05) }}{{ else }}1.0{{ end }}
+config.window_background_opacity = {{ if eq (include (print $builder "frosted_windows.tmpl") | trim) "true" }}{{ minf 1.0 (addf $alpha 0.1) }}{{ else }}1.0{{ end }}
 -- Header bar off (show_headerbar = false), tabs only shown with the header bar
 config.window_decorations = "RESIZE"
 config.enable_tab_bar = false
