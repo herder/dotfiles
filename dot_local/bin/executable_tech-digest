@@ -71,9 +71,15 @@ done < <(ls -1 "$STATE"/issues/*.md 2>/dev/null | sort | tail -n 3)
 # Two runs, so no context holds untrusted web content alongside a way to post: research
 # (web only, no private data) -> post (Slack only). No Gmail: its output would carry
 # private mail into a context that can WebFetch anywhere.
+# dontAsk: nothing outside --allowedTools runs, whatever the settings' default mode, and
+# subagents inherit it. --tools caps what exists at all; an empty cwd leaves nothing to read.
+workdir=$(mktemp -d)
+trap 'rm -rf "$workdir"' EXIT
 run_claude() {
-  local prompt=$1; shift
-  "$CLAUDE_BIN" -p "$prompt" --model "$MODEL" --allowedTools "$@" 2>&1
+  local prompt=$1 tools=$2 mcp=$3; shift 3   # mcp: "none" loads no MCP servers at all
+  local extra=(); [[ $mcp == none ]] && extra=(--strict-mcp-config)
+  (cd "$workdir" && "$CLAUDE_BIN" -p "$prompt" --model "$MODEL" --permission-mode dontAsk \
+     --tools "$tools" "${extra[@]}" --allowedTools "$@" 2>&1)
 }
 
 research_prompt=$(cat <<EOF
@@ -128,10 +134,12 @@ $previous
 EOF
 )
 
-out=$(run_claude "$research_prompt" WebSearch WebFetch Agent) || { echo "$out" >&2; die "research run failed"; }
+out=$(run_claude "$research_prompt" WebSearch,WebFetch,Agent none WebSearch WebFetch Agent) || { echo "$out" >&2; die "research run failed"; }
 echo "$out"
 digest=$(sed -n '/^<<<DIGEST$/,/^DIGEST>>>$/{//!p}' <<<"$out")
 [[ -n "$digest" ]] || die "no digest between markers"
+# Fetched text must not be able to close the post prompt's TEXT block early.
+digest=$(grep -v -E '^(<<<TEXT|TEXT>>>)$' <<<"$digest")
 [[ -n "$DRY_RUN" ]] && { echo "dry run: not posted, not saved"; exit 0; }
 
 post_prompt=$(cat <<EOF
@@ -144,7 +152,7 @@ $digest
 TEXT>>>
 EOF
 )
-posted=$(run_claude "$post_prompt" mcp__plugin_slack_slack__slack_send_message) \
+posted=$(run_claude "$post_prompt" "" all mcp__plugin_slack_slack__slack_send_message) \
   || { echo "$posted" >&2; die "post run failed"; }
 echo "$posted"
 # A misdirected post can't be undone, but it must not pass as success.
