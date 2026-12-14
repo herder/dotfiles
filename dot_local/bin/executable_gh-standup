@@ -10,7 +10,8 @@
 set -euo pipefail
 
 SLACK_DM="U05KP4LK8HY"                 # DM-to-self: own user id as the channel id
-CLAUDE_BIN="${CLAUDE_BIN:-$HOME/.local/bin/claude}"
+# From PATH: the install location moves (~/.local/bin until 2026-12, then mise).
+CLAUDE_BIN="${CLAUDE_BIN:-$(command -v claude || true)}"
 MODEL="${GH_STANDUP_MODEL:-sonnet}"
 # 60 probes, up to 40s apart (10s timeout + 30s sleep) -> a ~40min worst case that
 # gh-standup.service's TimeoutStartSec has to outlast.
@@ -19,7 +20,7 @@ NETWORK_WAIT_INTERVAL=30
 
 die() { echo "gh-standup: $*" >&2; exit 1; }
 
-[[ -x "$CLAUDE_BIN" ]] || die "claude not executable at $CLAUDE_BIN"
+[[ -n "$CLAUDE_BIN" && -x "$CLAUDE_BIN" ]] || die "claude not found on PATH ($PATH)"
 command -v gh >/dev/null || die "gh not on PATH"
 command -v curl >/dev/null || die "curl not on PATH"
 

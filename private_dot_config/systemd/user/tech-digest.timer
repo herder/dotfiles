@@ -1,0 +1,12 @@
+[Unit]
+Description=Weekly engineering digest, Monday mornings
+
+[Timer]
+OnCalendar=Mon 07:30
+# Laptop asleep on Monday morning: fire on wake instead of skipping the week.
+Persistent=true
+AccuracySec=1min
+Unit=tech-digest.service
+
+[Install]
+WantedBy=timers.target

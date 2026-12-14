@@ -1,0 +1,10 @@
+[Unit]
+Description=Weekly engineering digest to Slack
+# No network ordering: network-online.target is a system unit; the script waits itself.
+
+[Service]
+Type=oneshot
+Environment=PATH=%h/.local/share/mise/shims:%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=%h/.local/bin/tech-digest
+# 30min worst-case network wait plus a long research run.
+TimeoutStartSec=90min

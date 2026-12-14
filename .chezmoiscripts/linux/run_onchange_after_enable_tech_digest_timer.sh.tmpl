@@ -1,0 +1,15 @@
+{{ if and (eq .osid "linux-pop") .work -}}
+#!/usr/bin/env bash
+set -euo pipefail
+
+# chezmoi deploys units but never enables them; see gh-standup's enable script.
+# timer hash: {{ include "private_dot_config/systemd/user/tech-digest.timer" | sha256sum }}
+# service hash: {{ include "private_dot_config/systemd/user/tech-digest.service" | sha256sum }}
+
+systemctl --user show-environment >/dev/null 2>&1 \
+  || { echo "no systemd user manager; cannot enable tech-digest.timer" >&2; exit 1; }
+
+systemctl --user daemon-reload
+systemctl --user enable --now tech-digest.timer
+echo "Enabled tech-digest.timer"
+{{ end -}}
