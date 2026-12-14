@@ -10,11 +10,13 @@ config.font = wezterm.font(font_name)
 -- cosmic-term, which has no OpenType feature settings. The list replaces WezTerm's
 -- default, hence kern/liga/clig.
 config.harfbuzz_features = { "kern", "liga", "clig", "ss01" }
--- Faint (SGR 2) defaults to the ExtraLight cut, hairlines at 10.5pt on a 1x panel;
--- cosmic-term keeps the regular weight for it
+-- Faint (SGR 2) defaults to the ExtraLight cut, hairlines at 10.5pt on a 1x panel, and
+-- weight is WezTerm's only faint cue. Keep the regular weight, dim by colour as cosmic-term
+-- does; a fixed grey (bright black, legible on both themes), since a rule can't scale colour.
+local faint = "#808080"
 config.font_rules = {
-	{ intensity = "Half", italic = false, font = wezterm.font(font_name) },
-	{ intensity = "Half", italic = true, font = wezterm.font(font_name, { italic = true }) },
+	{ intensity = "Half", italic = false, font = wezterm.font(font_name, { foreground = faint }) },
+	{ intensity = "Half", italic = true, font = wezterm.font(font_name, { italic = true, foreground = faint }) },
 }
 {{- if eq .chezmoi.os "darwin" }}
 -- macOS counts 72 dpi per logical px (Linux 96), so 10.5 would be 10.5px. 11pt on the
