@@ -40,6 +40,5 @@ consequences: what breaks, what to plan for, what it costs.
 - anthropic.com/news, the Claude Code changelog, modelcontextprotocol.io
 - postgresql.org/about/news
 - infoq.com (Java, architecture), martinfowler.com, Thoughtworks Technology Radar (new volumes)
-- The Pragmatic Engineer: newsletter.pragmaticengineer.com/feed for public posts; full
-  paid issues if they were forwarded to work Gmail
+- The Pragmatic Engineer: newsletter.pragmaticengineer.com/feed (public posts and previews)
 - Hacker News and lobste.rs threads on any of the above, for what practitioners actually think
