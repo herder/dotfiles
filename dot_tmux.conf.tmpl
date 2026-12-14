@@ -2,6 +2,10 @@
 
 set -g default-terminal "tmux-256color"
 set -as terminal-features ",*:RGB"
+# Distinct modified keys (Ctrl+Backspace vs Ctrl+H, Shift+Enter); tmux 3.4 autodetects
+# only xterm/mintty/iTerm2, so claim extkeys for all. Default from 3.5.
+set -s extended-keys on
+set -as terminal-features ",*:extkeys"
 set -s escape-time 10
 set -sg repeat-time 600
 set -g history-limit 5000
