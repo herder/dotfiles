@@ -138,7 +138,9 @@
 "brew-cask:1password" = "latest"
 "brew-cask:nikitabobko/tap/aerospace" = "latest"
 "brew-cask:karabiner-elements" = "latest"
-"brew-cask:wezterm" = "latest"
+# nightly, as on Linux. Its cask version is "latest", which `upgrade` skips:
+# update-all refreshes it by checksum instead.
+"brew-cask:wezterm@nightly" = "latest"
 "brew-cask:1password-cli" = "latest"
 "brew-cask:android-platform-tools" = "latest"
 "brew-cask:firefox" = "latest"

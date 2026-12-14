@@ -53,6 +53,31 @@ macos_updates() {
     done
 }
 
+# wezterm@nightly's cask version is "latest", so mise never upgrades it: swap the app
+# bundle when the published checksum changes. mise's receipt only needs the files present.
+wezterm_nightly() {
+    app=/Applications/WezTerm.app
+    url=https://github.com/wezterm/wezterm/releases/download/nightly/WezTerm-macos-nightly.zip
+    stamp="$HOME/.local/state/update-all/wezterm-nightly.sha256"
+    [ -d "$app" ] || { printf '   not installed, skipping\n'; return 0; }
+    sum=$(curl -fsSL "$url.sha256" | awk '{print $1}') && [ -n "$sum" ] || return 1
+    [ "$sum" = "$(cat "$stamp" 2>/dev/null)" ] && { printf '   up to date\n'; return 0; }
+    tmp=$(mktemp -d) || return 1
+    curl -fsSL -o "$tmp/w.zip" "$url" \
+        && [ "$(shasum -a 256 "$tmp/w.zip" | awk '{print $1}')" = "$sum" ] \
+        && ditto -x -k "$tmp/w.zip" "$tmp/x" \
+        && new=$(find "$tmp/x" -maxdepth 2 -name WezTerm.app -type d | head -n 1) \
+        && [ -n "$new" ] \
+        && mv "$app" "$tmp/old.app" && mv "$new" "$app" \
+        && mkdir -p "$(dirname "$stamp")" && printf '%s\n' "$sum" > "$stamp" \
+        && printf '   refreshed; restart WezTerm to use it\n'
+    rc=$?
+    # a failed swap must not leave the app missing
+    [ -d "$app" ] || mv "$tmp/old.app" "$app"
+    rm -rf "$tmp"
+    return $rc
+}
+
 # Everything lives in main() so the shell parses the whole file before running
 # any of it: chezmoi rewrites this very script, and dash reads by byte offset.
 main() {
@@ -131,6 +156,8 @@ main() {
             # included: no --yes, so it lists and asks. Self-updating casks need --force.
             run mise bootstrap packages prune
             run mise bootstrap packages prune --manager brew-cask
+            printf '   wezterm nightly\n'
+            run wezterm_nightly
         fi
         # the ollama unit runs mise's binary; a running server keeps the old one
         systemctl --user try-restart ollama.service 2>/dev/null || true
