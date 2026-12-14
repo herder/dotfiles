@@ -177,11 +177,9 @@ jq -e 'type == "array"' >/dev/null 2>&1 <<<"${actions:-x}" \
 mapfile -t org_repos < <(gh repo list Stravito --no-archived --limit 1000 --json nameWithOwner --jq '.[].nameWithOwner')
 (( ${#org_repos[@]} > 0 )) || die "could not list Stravito repos"
 
-# Model text quoted into an issue: no pings, no images or HTML (tracking pixels), no links.
-defang() {
-  sed -E -e 's/!\[[^]]*\]\([^)]*\)//g' -e 's/\[([^]]*)\]\([^)]*\)/\1/g' -e 's/<[^>]*>//g' \
-         -e 's/@([A-Za-z0-9])/@\xE2\x80\x8B\1/g' <<<"$1"
-}
+# Model text quoted into an issue: drop the characters every link, image and HTML tag
+# needs (no regex to outwit), and break @mentions so nobody gets pinged.
+defang() { tr -d '<>[]' <<<"$1" | sed -E 's/@([A-Za-z0-9])/@\xE2\x80\x8B\1/g'; }
 
 while IFS= read -r a; do
   key=$(jq -r '.key // ""' <<<"$a")
