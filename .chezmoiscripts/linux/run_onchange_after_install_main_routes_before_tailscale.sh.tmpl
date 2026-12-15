@@ -1,0 +1,30 @@
+{{ if and (eq .chezmoi.os "linux") (not .ephemeral) -}}
+#!/usr/bin/env bash
+# Tailscale sends everything through table 52 (rule pref 5270), ahead of main, so with an exit node
+# its default route swallows the AWS Client VPN's routes on tun0 (and accepted subnet routes beat
+# the LAN). Look up main first but ignore its default route: specific routes in main win, the rest
+# still goes to Tailscale, and a prefix with no route (VPN down) falls through instead of leaking.
+set -euo pipefail
+
+sudo tee /etc/systemd/system/main-routes-before-tailscale.service >/dev/null <<'EOF'
+[Unit]
+Description=Prefer specific routes in the main table over Tailscale's table 52
+After=network-pre.target
+Before=tailscaled.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStartPre=-/usr/sbin/ip rule del pref 5200
+ExecStart=/usr/sbin/ip rule add pref 5200 lookup main suppress_prefixlength 0
+ExecStop=/usr/sbin/ip rule del pref 5200
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+sudo systemctl daemon-reload
+sudo systemctl enable main-routes-before-tailscale.service
+sudo systemctl restart main-routes-before-tailscale.service
+# vim: ft=bash
+{{ end -}}
