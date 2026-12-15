@@ -43,4 +43,46 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 RUST
 cargo run --release --quiet --manifest-path "$dir/Cargo.toml"
+
+# Apps on older libcosmic (the clipboard applet, qbz) read the v1 theme, which nothing
+# derives any more. Same colours, built with the last libcosmic we know writes v1.
+dir="$HOME/.cache/cosmic-theme-rebuild-v1"
+mkdir -p "$dir/src"
+cat > "$dir/Cargo.toml" <<'TOML'
+[package]
+name = "cosmic-theme-rebuild-v1"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+cosmic-theme = { git = "https://github.com/pop-os/libcosmic", rev = "197049945935f0e0c2d1e42e5c0ff136dd4146ce", default-features = false }
+cosmic-config = { git = "https://github.com/pop-os/libcosmic", rev = "197049945935f0e0c2d1e42e5c0ff136dd4146ce", default-features = false }
+TOML
+cat > "$dir/src/main.rs" <<'RUST'
+use cosmic_config::CosmicConfigEntry;
+use cosmic_theme::palette::{Srgb, Srgba};
+use cosmic_theme::{Theme, ThemeBuilder};
+
+fn rgb(hex: &str) -> Srgb {
+    hex.parse::<Srgb<u8>>().expect("#RRGGBB").into_format()
+}
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+{{- range $mode := list "dark" "light" }}
+{{- $c := index $.cosmic_theme $mode }}
+    ThemeBuilder::{{ $mode }}()
+        .neutral_tint(rgb("{{ $c.neutral_tint }}"))
+        .bg_color(Srgba::from(rgb("{{ $c.bg_color }}")))
+        .text_tint(rgb("{{ $c.text_tint }}"))
+        .accent(rgb("{{ $c.accent }}"))
+        .success(rgb("{{ $c.success }}"))
+        .warning(rgb("{{ $c.warning }}"))
+        .destructive(rgb("{{ $c.destructive }}"))
+        .build()
+        .write_entry(&Theme::{{ $mode }}_config()?)?;
+{{- end }}
+    Ok(())
+}
+RUST
+cargo run --release --quiet --manifest-path "$dir/Cargo.toml"
 {{- end }}

@@ -1,5 +1,5 @@
 -- Mirrors COSMIC Terminal (cosmic-term): its chezmoi-managed config where one exists,
--- otherwise its built-in defaults from pop-os/cosmic-term src/{config,terminal_theme}.rs.
+-- otherwise its built-in defaults from pop-os/cosmic-term src/config.rs. Colours are Kanagawa.
 local wezterm = require("wezterm")
 local config = wezterm.config_builder()
 
@@ -12,7 +12,7 @@ config.font = wezterm.font(font_name)
 config.harfbuzz_features = { "kern", "liga", "clig", "ss01" }
 -- Faint (SGR 2) defaults to the ExtraLight cut, hairlines at 10.5pt on a 1x panel, and
 -- weight is WezTerm's only faint cue. Keep the regular weight, dim by colour as cosmic-term
--- does; a fixed grey (bright black, legible on both themes), since a rule can't scale colour.
+-- does; a fixed grey (legible on both themes), since a rule can't scale colour.
 local faint = "#808080"
 config.font_rules = {
 	{ intensity = "Half", italic = false, font = wezterm.font(font_name, { foreground = faint }) },
@@ -47,33 +47,41 @@ local function indexed()
 	return t
 end
 
-local cosmic_dark = {
-	foreground = "#c4c4c4",
+-- Kanagawa, as upstream's `term` colours (rebelot/kanagawa.nvim lua/kanagawa/themes.lua,
+-- extras/kitty for cursor and selection). Deliberately not cosmic-term's built-in palette.
+-- Backgrounds come from the desktop theme (.chezmoidata/cosmic-theme.yaml).
+local wave = {
+	foreground = "#DCD7BA",
 	background = "{{ .cosmic_theme.dark.bg_color }}",
-	cursor_bg = "#c4c4c4",
-	cursor_border = "#c4c4c4",
-	cursor_fg = "#1b1b1b",
-	ansi = { "#1b1b1b", "#f16161", "#7cb987", "#ddc74c", "#6296be", "#be6dee", "#49bac8", "#bebebe" },
-	brights = { "#808080", "#ff8985", "#97d5a0", "#fae365", "#7db1da", "#d68eff", "#49bac8", "#c4c4c4" },
+	cursor_bg = "#C8C093",
+	cursor_border = "#C8C093",
+	cursor_fg = "{{ .cosmic_theme.dark.bg_color }}",
+	selection_fg = "#C8C093",
+	selection_bg = "#2D4F67",
+	-- waveRed/springGreen/peachRed, not upstream's autumnRed (3.2:1), autumnGreen, samuraiRed:
+	-- diffs need the contrast
+	ansi = { "#16161D", "#E46876", "#98BB6C", "#C0A36E", "#7E9CD8", "#957FB8", "#6A9589", "#C8C093" },
+	brights = { "#727169", "#FF5D62", "#98BB6C", "#E6C384", "#7FB4CA", "#938AA9", "#7AA89F", "#DCD7BA" },
 	indexed = indexed(),
 }
 
-local cosmic_light = {
-	foreground = "#1b1b1b",
+local lotus = {
+	foreground = "#545464",
 	background = "{{ .cosmic_theme.light.bg_color }}",
-	cursor_bg = "#1b1b1b",
-	cursor_border = "#1b1b1b",
-	cursor_fg = "#e8e8e8",
-	ansi = { "#1b1b1b", "#a24f50", "#437e4f", "#7d6e1e", "#516d94", "#9a30ca", "#227a85", "#d7d7d7" },
-	brights = { "#000000", "#890418", "#185529", "#534800", "#2e496d", "#6b0091", "#00525a", "#e8e8e8" },
+	cursor_bg = "#43436C",
+	cursor_border = "#43436C",
+	cursor_fg = "{{ .cosmic_theme.light.bg_color }}",
+	selection_fg = "#43436C",
+	selection_bg = "#C9CBD1",
+	ansi = { "#1F1F28", "#C84053", "#6F894E", "#77713F", "#4D699B", "#B35B79", "#597B75", "#545464" },
+	brights = { "#8A8980", "#D7474B", "#6E915F", "#836F4A", "#6693BF", "#624C83", "#5E857A", "#43436C" },
 	indexed = indexed(),
 }
 
--- cosmic-term: ANSI colours are its built-in COSMIC palette, background is the desktop
--- theme's (Kanagawa, .chezmoidata/cosmic-theme.yaml); app_theme defaults to "Match desktop"
-config.color_schemes = { ["COSMIC Dark"] = cosmic_dark, ["COSMIC Light"] = cosmic_light }
+-- app_theme's "Match desktop"
+config.color_schemes = { ["Kanagawa Wave"] = wave, ["Kanagawa Lotus"] = lotus }
 local appearance = wezterm.gui and wezterm.gui.get_appearance() or "Dark"
-config.color_scheme = appearance:find("Dark") and "COSMIC Dark" or "COSMIC Light"
+config.color_scheme = appearance:find("Dark") and "Kanagawa Wave" or "Kanagawa Lotus"
 
 -- COSMIC frosted glass: the theme's frost level indexes its alpha_map. WezTerm can't ask
 -- COSMIC to blur behind it, so this is that opacity without the frost, nudged up because
