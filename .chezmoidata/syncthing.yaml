@@ -7,6 +7,7 @@ syncthing:
     sobchak: DJKJCBJ-UUOIAG3-NKZS7LG-7GN5CTT-WKTLAQC-5RJLIJI-ZM7HRWS-N6S4EAR
     lebowski: LGA77EP-WC3UJRX-56PLIAA-E2LWZDV-OOEHOJI-SHYXZY5-LEV7IFK-OMS4ZAB
     jannas-macbook-air: HM7SMQQ-3KVGH4E-BWVEJWA-TAJOAAY-WRPWSET-CZDQMU7-V34IIEB-NJGNGAP
+    donny: 3RJ4X6I-23RKOBK-H32WK7C-3GEFDZH-UGL3TD2-MOPPAHR-6P2AT5D-WLFVOAG
   # path is relative to $HOME and mounted into the container at the same
   # absolute path. devices (hostnames) is optional and defaults to all of them.
   folders:
@@ -18,4 +19,4 @@ syncthing:
       label: Sync
       path: Sync
       # Explicit so devices outside the cluster (Janna's Mac) don't get it.
-      devices: [biglebowski, sobchak, lebowski]
+      devices: [biglebowski, sobchak, lebowski, donny]
