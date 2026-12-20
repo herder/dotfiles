@@ -50,7 +50,7 @@ docs
 
 {{ if ne .chezmoi.os "linux" }}
 # Linux desktop: its scripts, COSMIC, the PipeWire stack, systemd, XDG entries,
-# the docker-run Syncthing, and the tools built on them.
+# the docker-run Syncthing (macOS runs it under launchd), and the tools built on them.
 .chezmoiscripts/linux/**
 .config/cosmic
 .config/pipewire

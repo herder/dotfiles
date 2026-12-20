@@ -106,7 +106,8 @@ headphone spatializer, EQ and speaker auto-gain filter chains, dock/DAC device r
 udev-triggered `reset-ifi-audio` plus `prime-ifi-audio`, which plays a little silence first
 because the first stream after re-enumeration comes out as noise.
 
-**Sync** — Syncthing in Docker, reachable only over the tailnet (no discovery or relays). The
+**Sync** — Syncthing, in Docker on Linux and as a mise-managed launchd agent on macOS,
+reachable only over the tailnet (no discovery or relays). The
 peers and folders come from `.chezmoidata/syncthing.yaml`. A new machine prints its device ID
 on first apply: add it to that file, then apply on every peer.
 

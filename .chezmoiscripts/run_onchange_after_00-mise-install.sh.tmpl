@@ -30,6 +30,7 @@ mise bootstrap packages apply --yes
 mise install --yes
 {{- if eq .chezmoi.os "darwin" }}
 mise bootstrap macos defaults apply --yes
+mise bootstrap macos launchd-agents apply --yes
 # mise only reminds; Dock and Finder read their prefs at launch
 killall Dock Finder 2>/dev/null || true
 {{- end }}

@@ -160,6 +160,7 @@
 {{-   if .tailscale }}
 # The app, not the tailscale formula: on macOS the system extension is what joins the tailnet.
 "brew-cask:tailscale-app" = "latest"
+"brew:syncthing" = "latest"
 {{-   end }}
 {{- end }}
 
@@ -167,6 +168,19 @@
 
 [bootstrap.brew.taps]
 "nikitabobko/tap" = "https://github.com/nikitabobko/homebrew-tap.git"
+{{-   if and (not .ephemeral) .tailscale }}
+
+# Same home and GUI address as the Linux container, so one script configures both:
+# .chezmoiscripts/run_onchange_after_70-darwin-syncthing pins it to the tailnet.
+[bootstrap.macos.launchd.agents.syncthing]
+program = "/opt/homebrew/bin/syncthing"
+args = ["serve", "--no-browser", "--home={{ .chezmoi.homeDir }}/.local/state/syncthing", "--gui-address=127.0.0.1:8384"]
+environment = { STNOUPGRADE = "1" } # mise upgrades it
+run_at_load = true
+keep_alive = true
+stdout_path = "~/Library/Logs/syncthing.log"
+stderr_path = "~/Library/Logs/syncthing.log"
+{{-   end }}
 {{- end }}
 
 {{- if and (eq .osid "linux-pop") .tailscale }}

@@ -1,0 +1,22 @@
+{{ if and (eq .chezmoi.os "darwin") (not .ephemeral) .tailscale -}}
+#!/opt/homebrew/bin/bash
+# Syncthing itself is the dev.mise.syncthing launchd agent in conf.d/packages.toml,
+# loaded by run_onchange_after_00-mise-install; this pins it to the tailnet.
+# packages: {{ include "private_dot_config/mise/conf.d/packages.toml.tmpl" | sha256sum }}
+# configure: {{ include ".chezmoitemplates/syncthing-configure.sh" | sha256sum }}
+# data: {{ .syncthing | toJson | sha256sum }}
+set -euo pipefail
+export PATH="/opt/homebrew/bin:$HOME/.local/share/mise/shims:$PATH"
+
+mkdir -p "$HOME/Sync"{{ range .syncthing.folders }} "$HOME/{{ .path }}"{{ end }}
+
+# The app's CLI is only on PATH if the cask linked it.
+tailscale=$(command -v tailscale || echo /Applications/Tailscale.app/Contents/MacOS/Tailscale)
+
+# First start generates config.xml and the API key; the agent was only just loaded.
+healthy() { [[ $(curl -fsS -m 2 http://127.0.0.1:8384/rest/noauth/health 2>/dev/null) == *OK* ]]; }
+for _ in {1..60}; do healthy && break; sleep 1; done
+healthy || { echo "syncthing: not healthy after 60s; see ~/Library/Logs/syncthing.log" >&2; exit 1; }
+
+{{ template "syncthing-configure.sh" . }}
+{{ end -}}
