@@ -125,6 +125,8 @@ drift. A new tool goes into mise, never into an install script. chezmoi external
 
 **Fonts** — IosevkaTerm, JetBrainsMono, CascadiaCode, Monaspace (Nerd Fonts); Maple Mono NF (upstream).
 
+**Consoles (Pop!_OS)** — kmscon instead of the kernel console on Ctrl+Alt+F3 and up, for Nerd Fonts; tty2 stays a plain getty.
+
 **Security** — 1Password SSH agent (`IdentityAgent` in `~/.ssh/config`), SSH commit signing.
 Over SSH, commits sign through the forwarded agent and `op` asks for the password in the
 terminal, because the remote app's prompt would go to a screen nobody is watching.

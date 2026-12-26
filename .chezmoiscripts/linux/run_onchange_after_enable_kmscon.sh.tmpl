@@ -1,0 +1,29 @@
+{{ if and (eq .osid "linux-pop") (not .ephemeral) (not .headless) -}}
+#!/usr/bin/env bash
+set -euo pipefail
+
+# kmscon runs as root and can't see ~/.local/share/fonts; without a system-wide copy
+# fontconfig silently substitutes proportional Noto Sans.
+font_dir=/usr/local/share/fonts/CaskaydiaCove
+sudo install -Dm644 -t "$font_dir" \
+  ~/.local/share/fonts/CascadiaCode/CaskaydiaCoveNerdFontMono-{Regular,Bold,Italic,BoldItalic}.ttf
+sudo fc-cache -f "$font_dir"
+
+# layouts and Super+Space toggle match xkb-guard's for COSMIC
+sudo mkdir -p /etc/kmscon
+sudo tee /etc/kmscon/kmscon.conf >/dev/null <<'CONF'
+font-name=CaskaydiaCove Nerd Font Mono
+font-size=14
+xkb-layout=se,us
+xkb-options=grp:win_space_toggle
+drm
+hwaccel
+CONF
+
+# On-demand VTs only: `systemctl enable kmsconvt@` would also claim tty1, the greeter's.
+sudo ln -sfn /usr/lib/systemd/system/kmsconvt@.service /etc/systemd/system/autovt@.service
+# tty2 stays a plain getty, for when graphics are what broke
+sudo systemctl enable getty@tty2.service
+sudo systemctl daemon-reload
+# no restart: it would kill logged-in consoles
+{{ end -}}
