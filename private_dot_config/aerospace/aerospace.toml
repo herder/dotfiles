@@ -1,12 +1,13 @@
 # AeroSpace: i3-style tiling. Reference: https://nikitabobko.github.io/AeroSpace/guide
-# Bindings mirror COSMIC's Super defaults with cmd as Super, so the same fingers work on
-# both. They win over app shortcuts (cmd-h hide, cmd-l address bar, cmd-k clear, cmd-1..9
-# tabs) by choice. COSMIC bindings whose cmd chord is load-bearing on macOS are left out:
-# cmd-a/f/w/space/tab/slash and cmd-arrows (line start/end). Never bare alt: on the
-# Swedish layout Option types @ $ | [ ] { }.
+# Bindings mirror COSMIC's Super defaults with Option as Super, leaving cmd to macOS.
+# cmd stands in for Alt in Super+Alt: same physical keys as on a PC keyboard.
+# AeroSpace can't tell left Option from right, and on the Swedish layout Option+digit types
+# @ $ | [ ] { }. So Karabiner sends left Option+digit as cmd-ctrl-alt+digit, bound below,
+# and right Option still types. Never bind bare alt+digit here.
+# Not bound: alt-arrows and alt-backspace (macOS word movement and deletion).
 
 config-version = 2
-# v2 stops inferring these from the cmd-N bindings; keep 1-9 alive when empty, as v1 did
+# v2 stops inferring these from the workspace bindings; keep 1-9 alive when empty, as v1 did
 persistent-workspaces = ["1", "2", "3", "4", "5", "6", "7", "8", "9"]
 
 start-at-login = true
@@ -35,22 +36,22 @@ outer.bottom = 6
 
 [mode.main.binding]
 # Super-h/j/k/l: focus; +shift: move; +ctrl: workspace prev/next; +alt: monitor
-cmd-h = 'focus left'
-cmd-j = 'focus down'
-cmd-k = 'focus up'
-cmd-l = 'focus right'
-cmd-shift-h = 'move left'
-cmd-shift-j = 'move down'
-cmd-shift-k = 'move up'
-cmd-shift-l = 'move right'
-cmd-ctrl-h = 'workspace --wrap-around prev'
-cmd-ctrl-k = 'workspace --wrap-around prev'
-cmd-ctrl-j = 'workspace --wrap-around next'
-cmd-ctrl-l = 'workspace --wrap-around next'
-cmd-ctrl-shift-h = ['move-node-to-workspace --wrap-around prev', 'workspace --wrap-around prev']
-cmd-ctrl-shift-k = ['move-node-to-workspace --wrap-around prev', 'workspace --wrap-around prev']
-cmd-ctrl-shift-j = ['move-node-to-workspace --wrap-around next', 'workspace --wrap-around next']
-cmd-ctrl-shift-l = ['move-node-to-workspace --wrap-around next', 'workspace --wrap-around next']
+alt-h = 'focus left'
+alt-j = 'focus down'
+alt-k = 'focus up'
+alt-l = 'focus right'
+alt-shift-h = 'move left'
+alt-shift-j = 'move down'
+alt-shift-k = 'move up'
+alt-shift-l = 'move right'
+alt-ctrl-h = 'workspace --wrap-around prev'
+alt-ctrl-k = 'workspace --wrap-around prev'
+alt-ctrl-j = 'workspace --wrap-around next'
+alt-ctrl-l = 'workspace --wrap-around next'
+alt-ctrl-shift-h = ['move-node-to-workspace --wrap-around prev', 'workspace --wrap-around prev']
+alt-ctrl-shift-k = ['move-node-to-workspace --wrap-around prev', 'workspace --wrap-around prev']
+alt-ctrl-shift-j = ['move-node-to-workspace --wrap-around next', 'workspace --wrap-around next']
+alt-ctrl-shift-l = ['move-node-to-workspace --wrap-around next', 'workspace --wrap-around next']
 cmd-alt-h = 'focus-monitor left'
 cmd-alt-j = 'focus-monitor down'
 cmd-alt-k = 'focus-monitor up'
@@ -61,37 +62,37 @@ cmd-alt-shift-k = 'move-node-to-monitor --focus-follows-window up'
 cmd-alt-shift-l = 'move-node-to-monitor --focus-follows-window right'
 
 # Window state
-cmd-q = 'close' # COSMIC closes the window; macOS cmd-q would quit the whole app
-cmd-m = 'fullscreen' # Maximize
-cmd-f11 = 'macos-native-fullscreen'
-cmd-g = 'layout floating tiling' # ToggleWindowFloating
-cmd-o = 'layout horizontal vertical' # ToggleOrientation
-cmd-s = 'layout accordion tiles' # ToggleStacking
-cmd-r = 'mode resize' # Resizing
+alt-q = 'close' # the window, as COSMIC; cmd-q still quits the app
+alt-m = 'fullscreen' # Maximize
+alt-f11 = 'macos-native-fullscreen'
+alt-g = 'layout floating tiling' # ToggleWindowFloating
+alt-o = 'layout horizontal vertical' # ToggleOrientation
+alt-s = 'layout accordion tiles' # ToggleStacking
+alt-r = 'mode resize' # Resizing
 
 # Apps
-cmd-t = 'exec-and-forget open -na WezTerm'
-cmd-b = 'exec-and-forget open -a Firefox'
+alt-t = 'exec-and-forget open -na WezTerm'
+alt-b = 'exec-and-forget open -a Firefox'
 
-# Workspaces
-cmd-1 = 'workspace 1'
-cmd-2 = 'workspace 2'
-cmd-3 = 'workspace 3'
-cmd-4 = 'workspace 4'
-cmd-5 = 'workspace 5'
-cmd-6 = 'workspace 6'
-cmd-7 = 'workspace 7'
-cmd-8 = 'workspace 8'
-cmd-9 = 'workspace 9'
-cmd-shift-1 = 'move-node-to-workspace 1'
-cmd-shift-2 = 'move-node-to-workspace 2'
-cmd-shift-3 = 'move-node-to-workspace 3'
-cmd-shift-4 = 'move-node-to-workspace 4'
-cmd-shift-5 = 'move-node-to-workspace 5'
-cmd-shift-6 = 'move-node-to-workspace 6'
-cmd-shift-7 = 'move-node-to-workspace 7'
-cmd-shift-8 = 'move-node-to-workspace 8'
-cmd-shift-9 = 'move-node-to-workspace 9'
+# Workspaces: left Option(+shift)+digit, translated by Karabiner
+cmd-ctrl-alt-1 = 'workspace 1'
+cmd-ctrl-alt-2 = 'workspace 2'
+cmd-ctrl-alt-3 = 'workspace 3'
+cmd-ctrl-alt-4 = 'workspace 4'
+cmd-ctrl-alt-5 = 'workspace 5'
+cmd-ctrl-alt-6 = 'workspace 6'
+cmd-ctrl-alt-7 = 'workspace 7'
+cmd-ctrl-alt-8 = 'workspace 8'
+cmd-ctrl-alt-9 = 'workspace 9'
+cmd-ctrl-alt-shift-1 = 'move-node-to-workspace 1'
+cmd-ctrl-alt-shift-2 = 'move-node-to-workspace 2'
+cmd-ctrl-alt-shift-3 = 'move-node-to-workspace 3'
+cmd-ctrl-alt-shift-4 = 'move-node-to-workspace 4'
+cmd-ctrl-alt-shift-5 = 'move-node-to-workspace 5'
+cmd-ctrl-alt-shift-6 = 'move-node-to-workspace 6'
+cmd-ctrl-alt-shift-7 = 'move-node-to-workspace 7'
+cmd-ctrl-alt-shift-8 = 'move-node-to-workspace 8'
+cmd-ctrl-alt-shift-9 = 'move-node-to-workspace 9'
 
 cmd-alt-semicolon = 'mode service'
 

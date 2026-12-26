@@ -97,8 +97,8 @@ plugin are under `dot_local/share/pop-launcher`. Media keys go to qbz first, the
 `sudo-askpass` is the graphical sudo prompt.
 
 **Desktop (macOS)** — [AeroSpace](https://nikitabobko.github.io/AeroSpace/guide) tiling with
-COSMIC's Super bindings on ⌘, Karabiner doing what keyd does on Linux, keyboard, trackpad and
-Dock `defaults` in `private_dot_config/mise/conf.d/macos.toml`, and OrbStack instead of
+COSMIC's Super bindings on ⌥ (right ⌥ still types `@ [ ] { }`), Karabiner doing what keyd does
+on Linux, keyboard, trackpad and Dock `defaults` in `private_dot_config/mise/conf.d/macos.toml`, and OrbStack instead of
 Docker Desktop.
 
 **Audio (PipeWire/WirePlumber)** — bit-perfect route for the iFi USB DAC, SOFA-based
