@@ -19,9 +19,19 @@ config.font_rules = {
 	{ intensity = "Half", italic = true, font = wezterm.font(font_name, { italic = true, foreground = faint }) },
 }
 {{- if eq .chezmoi.os "darwin" }}
--- macOS counts 72 dpi per logical px (Linux 96), so 10.5 would be 10.5px. 11pt on the
--- M1 Air (227 ppi, 2x) is ~2.5mm a line, matching biglebowski's panel at 1.5x.
-config.font_size = 11.0
+{{- /* macOS reports no panel size; native width stands in: every 13" MacBook is 2560 wide, 14"+ wider */}}
+{{- $panelWidth := 0 }}
+{{- range (output "system_profiler" "SPDisplaysDataType" "-json" | fromJson).SPDisplaysDataType }}
+{{-   range .spdisplays_ndrvs }}
+{{-     if eq .spdisplays_connection_type "spdisplays_internal" }}
+{{-       $panelWidth = regexFind "[0-9]+" (.spdisplays_pixelresolution | toString) | atoi }}
+{{-       if not $panelWidth }}{{ fail (printf "wezterm: can't read panel width from %q" .spdisplays_pixelresolution) }}{{ end }}
+{{-     end }}
+{{-   end }}
+{{- end }}
+-- macOS counts 72 dpi per logical px (Linux 96), so 10.5 would be 10.5px. 11pt reads too
+-- small on a 13" panel (M1 Air: 227 ppi, 2x); 12 there, 11 on anything larger.
+config.font_size = {{ if and $panelWidth (le $panelWidth 2560) }}12.0{{ else }}11.0{{ end }}
 {{- else }}
 -- cosmic-term's default font_size is 14px; WezTerm sizes in points (px * 0.75)
 config.font_size = 10.5
