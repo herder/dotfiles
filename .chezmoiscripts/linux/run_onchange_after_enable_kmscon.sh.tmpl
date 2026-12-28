@@ -10,12 +10,13 @@ sudo install -Dm644 -t "$font_dir" \
 sudo fc-cache -f "$font_dir"
 
 # layouts and Super+Space toggle match xkb-guard's for COSMIC
+# grp_led:scroll: Scroll Lock LED on = second layout; kbd-layout reads it for tmux
 sudo mkdir -p /etc/kmscon
 sudo tee /etc/kmscon/kmscon.conf >/dev/null <<'CONF'
 font-name=CaskaydiaCove Nerd Font Mono
 font-size=14
 xkb-layout=se,us
-xkb-options=grp:win_space_toggle
+xkb-options=grp:win_space_toggle,grp_led:scroll
 drm
 hwaccel
 CONF
