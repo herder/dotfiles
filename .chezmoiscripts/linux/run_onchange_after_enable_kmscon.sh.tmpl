@@ -21,6 +21,18 @@ drm
 hwaccel
 CONF
 
+# kmscon 9.0.0 doesn't notice when its login exits, leaving a dead console after logout. So the
+# login's parent shell ends kmscon and systemd restarts it. setsid: login
+# fails with EIO unless it leads the terminal's session. trap: its vhangup() can HUP the shell.
+sudo mkdir -p /etc/systemd/system/kmsconvt@.service.d
+sudo tee /etc/systemd/system/kmsconvt@.service.d/respawn.conf >/dev/null <<'CONF'
+[Service]
+ExecStart=
+ExecStart=/usr/bin/kmscon "--vt=%I" --seats=seat0 --no-switchvt --login -- /bin/sh -c 'trap : HUP; /usr/bin/setsid -cw /sbin/agetty -o "-p -- \\\\u" - xterm-256color; kill $$PPID'
+Restart=always
+RestartSec=0
+CONF
+
 # On-demand VTs only: `systemctl enable kmsconvt@` would also claim tty1, the greeter's.
 sudo ln -sfn /usr/lib/systemd/system/kmsconvt@.service /etc/systemd/system/autovt@.service
 # tty2 stays a plain getty, for when graphics are what broke
