@@ -1,0 +1,10 @@
+{{ if and (eq .osid "linux-pop") (not .ephemeral) (not .headless) -}}
+#!/usr/bin/env bash
+set -euo pipefail
+
+# pam_fprintd leaks a signalfd per attempt (1.94.3 and master, 2026-12-28), and COSMIC's lock
+# screen lives all session: at the default 1024 it can no longer load PAM modules or unlock.
+sudo tee /etc/security/limits.d/50-nofile.conf >/dev/null <<'CONF'
+{{ .chezmoi.username }} soft nofile 65536
+CONF
+{{ end -}}
