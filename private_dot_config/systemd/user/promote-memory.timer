@@ -1,0 +1,14 @@
+[Unit]
+Description=Promote Claude Code memory, weekdays in work hours
+
+[Timer]
+OnCalendar=Mon-Fri 10:00
+OnCalendar=Mon-Fri 13:00
+OnCalendar=Mon-Fri 15:30
+# Asleep at the slot: fire on wake. The script exits quietly outside work hours.
+Persistent=true
+AccuracySec=1min
+Unit=promote-memory.service
+
+[Install]
+WantedBy=timers.target

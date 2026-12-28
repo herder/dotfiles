@@ -10,6 +10,11 @@ docs
 .config/systemd/user/gh-standup.service
 .config/systemd/user/gh-standup.timer
 
+# Work tooling: promote-memory opens PRs on Stravito repos and DMs the Stravito Slack.
+.local/bin/promote-memory
+.config/systemd/user/promote-memory.service
+.config/systemd/user/promote-memory.timer
+
 # Work tooling: the digest posts to the Stravito Slack and reads work Gmail.
 .local/bin/tech-digest
 .config/tech-digest

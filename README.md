@@ -145,6 +145,7 @@ the repo.
 | `task`, `task-*` | task management against the Obsidian vault (`add/list/done/edit/sync/tickle/priority/tui`, GitHub status refresh) |
 | `daily-note` | open/create today's Obsidian daily note |
 | `gh-standup` | Mon–Fri systemd timer: summarises yesterday's GitHub activity and DMs it on Slack (work only) |
+| `promote-memory` | Mon–Fri systemd timer: runs dev-workflow's promoting-memory per Stravito clone, commits the memory edits, DMs a summary on Slack (work only) |
 | `claude-whose-pr` | which Claude Code session owns a PR or issue, via worktree lock files |
 | `remind` | desktop notification at a future time via `at(1)` |
 | `clone` | clone a repo into `~/src/git/<host>/<org>/<repo>` |
