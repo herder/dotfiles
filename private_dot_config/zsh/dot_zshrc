@@ -38,7 +38,8 @@ antidote load
 
 # Append a command directly
 zvm_after_init_commands+=('[ -f ~/.fzf.zsh ] && source ~/.fzf.zsh'
-'[ -f ~/.zgen/Aloxaf/fzf-tab/fzf-tab.zsh ] && source ~/.zgen/Aloxaf/fzf-tab/fzf-tab.zsh'
+# After fzf and zsh-vi-mode have bound Tab: fzf-tab wraps whatever is there.
+'source ~/.cache/antidote/Aloxaf/fzf-tab/fzf-tab.plugin.zsh'
 )
 
 # https://unix.stackexchange.com/a/438315

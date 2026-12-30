@@ -4,6 +4,8 @@ gradle/gradle-completion kind:fpath
 belak/zsh-utils path:history
 belak/zsh-utils path:utility
 belak/zsh-utils path:editor
+# Sourced in .zshrc, after zsh-vi-mode.
+Aloxaf/fzf-tab kind:clone
 zdharma-continuum/fast-syntax-highlighting kind:defer
 jeffreytse/zsh-vi-mode
 zsh-users/zsh-autosuggestions
