@@ -1,0 +1,25 @@
+{{ if and .laptop (eq .chezmoi.os "linux") (not .ephemeral) (not .headless) -}}
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Wired and Wi-Fi on the same subnet answer ARP for each other's address (UniFi: "IP conflict").
+# Not `radio wifi off`: that persists, so docked shutdown + undocked boot = no Wi-Fi.
+sudo tee /etc/NetworkManager/dispatcher.d/50-wifi-off-when-wired > /dev/null << 'DISPATCH'
+#!/bin/sh
+case "$2" in up|down) ;; *) exit 0 ;; esac
+# wired only: reacting to Wi-Fi's own events would undo a manual disconnect
+case "$1" in en*|eth*) ;; *) exit 0 ;; esac
+
+devices=$(nmcli -t -f DEVICE,TYPE,STATE device)
+wifi_in_state() { echo "$devices" | sed -n "s/^\([^:]*\):wifi:$1\$/\1/p"; }
+
+if echo "$devices" | grep -q ':ethernet:connected$'; then
+  for dev in $(wifi_in_state 'connect.*'); do nmcli device disconnect "$dev"; done
+else
+  for dev in $(wifi_in_state disconnected); do nmcli device connect "$dev"; done
+fi
+DISPATCH
+# NetworkManager ignores dispatcher scripts that aren't root-owned and executable
+sudo chmod 755 /etc/NetworkManager/dispatcher.d/50-wifi-off-when-wired
+echo "Installed Wi-Fi-off-when-wired dispatcher"
+{{ end -}}
