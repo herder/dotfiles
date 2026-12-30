@@ -1,9 +1,13 @@
-{{- /* Kotlin daemon (one, shared) 8 GB: the platform repo's 3 GB OOMs compiling its full test suite. Gradle daemon (one per worktree) 4 GB: 8 GB times parallel worktrees OOM-killed the desktop session (2026-12-21). Linux work machines with 64 GB+ only. */ -}}
+{{- /* Kotlin daemon (usually shared, but up to one per Gradle daemon) 8 GB: the platform repo's 3 GB OOMs compiling its full test suite. Gradle daemon (one per worktree) 4 GB: 8 GB times parallel worktrees OOM-killed the desktop session (2026-12-21). Linux work machines with 64 GB+ only. */ -}}
 {{- if and .work (eq .chezmoi.os "linux") -}}
 {{-   $memGB := output "awk" "/^MemTotal:/ { print int($2 / 1048576) }" "/proc/meminfo" | trim | atoi -}}
 {{-   if ge $memGB 64 }}
 # Replaces, not extends, a project's org.gradle.jvmargs: keep its system properties.
 org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -Djib.skipExistingImages=true
 kotlin.daemon.jvmargs=-Xmx8g
+# Default is one worker per core: 24 test JVMs of 2 GB each, per worktree.
+org.gradle.workers.max=8
+# 30 min, not 3 h: idle daemons hold 2-3 GB each.
+org.gradle.daemon.idletimeout=1800000
 {{-   end }}
 {{- end }}
