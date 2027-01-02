@@ -7,13 +7,7 @@
   url = "https://github.com/MarcoIeni/intellimacs"
   refreshPeriod = "168h"
 
-# CLI binaries live in ~/.config/mise/config.toml; only non-binaries and the
-# docker CLI plugin (which docker looks up by path) stay here.
-[".docker/cli-plugins/docker-mcp"]
-  type = "archive-file"
-  url = {{ (printf "https://github.com/docker/mcp-gateway/releases/download/%s/docker-mcp-%s-%s.tar.gz" ((gitHubLatestTag "docker/mcp-gateway").Name | toString ) .chezmoi.os .chezmoi.arch ) | quote }}
-  executable = true
-  path = "docker-mcp"
+# CLI binaries live in ~/.config/mise/config.toml; only non-binaries stay here.
 
 # Mattermost Desktop — Electron tarball (~128MB), replaces the flathub install.
 # Upstream ships no .desktop file (only create_desktop_file.sh, which hardcodes an
