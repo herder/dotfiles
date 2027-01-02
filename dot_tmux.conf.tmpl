@@ -197,7 +197,7 @@ set -ag status-right "#{E:@catppuccin_status_date_time}"
 # reload config
 bind r source-file ~/.tmux.conf \; display "Config reloaded"
 
-# Jump to the pane with a pending Claude alert. The @claude-alert flag is
+# Jump to the pane with a pending Claude or Vibe alert. The @claude-alert flag is
 # PANE-scoped, so the jump restores window and pane too — a session-scoped flag
 # only got you to the session's active window. It is DERIVED from @claude-state
 # (working|blocked|done|idle) by ~/.claude/tmux-claude-state.sh, which Claude Code
@@ -229,10 +229,12 @@ bind G command-prompt -p "goto PR/issue:" { run-shell -b "~/.local/bin/claude-go
 bind C new-window
 
 # -- pane pickers ----------------------------------------------------------------
-# prefix+s: fzf over every pane, Claude panes first (state, task, worktree from the
-# claude-session locks — tmux-claude-pick, claude-pane-worktrees); "which pane is doing
-# X". run-shell expands #{client_name} so the popup switches the client that asked.
+# prefix+s / prefix+S: fzf over every pane, Claude and Vibe panes first (state, task,
+# worktree from the claude-session locks — tmux-claude-pick, claude-pane-worktrees);
+# "which pane is doing X". run-shell expands #{client_name} so the popup switches the
+# client that asked.
 bind s run-shell 'tmux display-popup -E -w 90% -h 80% -T " panes " "~/.local/bin/tmux-claude-pick #{client_name}"'
+bind S run-shell 'tmux display-popup -E -w 90% -h 80% -T " panes " "~/.local/bin/tmux-claude-pick #{client_name}"'
 # f was the picker for a while; back to the stock find-window
 bind f command-prompt "find-window -Z -- '%%'"
 

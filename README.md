@@ -84,6 +84,8 @@ the macOS pasteboard, and its status bar shows keyboard layout and weather (`kbd
 `tmux-weather`). Claude Code integration: hooks track each pane's task and worktrees for the `prefix+s` fzf pane picker,
 `prefix+G` jumps to the session that owns a PR, and resurrect save/restore resumes each Claude
 session (`tmux-claude-*`, `claude-goto-pr`, `claude-pane-worktrees`, `tmux-resurrect-*`).
+Vibe hooks are managed by native `private_dot_vibe/symlink_*` entries, so `chezmoi apply`
+activates `~/.vibe/hooks.toml` and `~/.vibe/hooks` without running `vibe/setup.sh` manually.
 
 **Editor** — Neovim from mise (`neovim = "latest"`), a LazyVim-based config in
 `private_dot_config/nvim` (OSC 52 clipboard over SSH), `.ideavimrc` for JetBrains.

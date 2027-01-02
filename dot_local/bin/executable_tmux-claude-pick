@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# tmux-claude-pick — fzf over every pane: Claude panes first (state, task, worktree),
+# tmux-claude-pick — fzf over every pane: Claude and Vibe panes first (state, task, worktree),
 # then the rest (command, repo@branch or cwd). The task is @claude_desc, same as the pane
 # border; branches come from the worktree locks (claude-pane-worktrees), since sessions
 # start in the main checkout, else the cwd. Bound to prefix+s.
@@ -30,12 +30,18 @@ list() {
         id=${id#=} state=${state#=} title=${title#=} desc=${desc#=} path=${path#=} cmd=${cmd#=} loc=${loc#=}
         # @claude_desc first: it already ranks /title and /rename above the lock's task
         task=${desc:-${wtask[$id]:-${title#✳ }}}
-        case $cmd:$state in
-            claude:blocked) glyph='󰂚' rank=0 ;;
-            claude:done)    glyph='✔' rank=1 ;;
-            claude:working) glyph='▶' rank=2 ;;
-            claude:*)       glyph='·' rank=3 ;;
-            *)              glyph=$'\u2007' rank=4 task=$cmd ;;  # figure space: column -t eats a plain one
+        # State is shared by Claude and Vibe; don't key off pane_current_command.
+        case $state in
+            blocked) glyph='󰂚' rank=0 ;;
+            done)    glyph='✔' rank=1 ;;
+            working) glyph='▶' rank=2 ;;
+            idle)    glyph='·' rank=3 ;;
+            *)
+                case $cmd in
+                    claude|vibe) glyph='·' rank=3 ;;
+                    *)           glyph=$'\u2007' rank=4 task=$cmd ;;  # figure space: column -t eats a plain one
+                esac
+                ;;
         esac
         where=${path/#$HOME/\~}
         if [[ -n ${wt[$id]:-} ]]; then
