@@ -86,6 +86,8 @@ the macOS pasteboard, and its status bar shows keyboard layout and weather (`kbd
 session (`tmux-claude-*`, `claude-goto-pr`, `claude-pane-worktrees`, `tmux-resurrect-*`).
 Vibe hooks are managed by native `private_dot_vibe/symlink_*` entries, so `chezmoi apply`
 activates `~/.vibe/hooks.toml` and `~/.vibe/hooks` without running `vibe/setup.sh` manually.
+The same apply generates `~/.vibe/AGENTS.md` from `~/.claude/CLAUDE.md` and always-loaded
+`rules/`; `paths:`-scoped rules remain Claude-only.
 
 **Editor** — Neovim from mise (`neovim = "latest"`), a LazyVim-based config in
 `private_dot_config/nvim` (OSC 52 clipboard over SSH), `.ideavimrc` for JetBrains.
